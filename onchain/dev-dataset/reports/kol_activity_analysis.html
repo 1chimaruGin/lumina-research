@@ -1,0 +1,1048 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>KOL Activity Analysis</title><style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #0d1117; color: #e6edf3; font-family: 'Segoe UI', sans-serif; padding: 24px; }
+h1 { font-size: 1.6rem; margin-bottom: 6px; color: #fff; }
+h2 { font-size: 1.05rem; margin: 28px 0 10px; color: #79c0ff; border-bottom: 1px solid #30363d; padding-bottom: 6px; }
+.subtitle { color: #8b949e; font-size: 0.85rem; margin-bottom: 24px; }
+table { border-collapse: collapse; width: 100%; margin-bottom: 8px; font-size: 0.8rem; }
+th { background: #161b22; color: #8b949e; padding: 6px 8px; text-align: center; }
+th.left { text-align: left; }
+td { padding: 5px 7px; text-align: center; border-bottom: 1px solid #21262d; }
+td.kol { font-weight: bold; text-align: left; font-size: 0.88rem; white-space: nowrap; }
+.hc { width: 34px; height: 26px; font-size: 0.68rem; font-weight: bold; color: #fff; }
+.section { background: #161b22; border-radius: 8px; padding: 16px 20px; margin-bottom: 20px; border: 1px solid #30363d; }
+.badge { display: inline-block; padding: 2px 9px; border-radius: 10px; font-size: 0.75rem; font-weight: bold; margin: 2px; }
+.bar-wrap { display: flex; align-items: center; gap: 4px; }
+.bar { height: 13px; border-radius: 3px; min-width: 2px; }
+.spbar { height: 14px; border-radius: 3px; }
+.spwrap { display: flex; align-items: center; gap: 3px; height: 18px; }
+.legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 0.75rem; color: #8b949e; margin-top: 8px; }
+.leg-item { display: flex; align-items: center; gap: 4px; }
+.leg-box { width: 13px; height: 13px; border-radius: 2px; }
+.note { font-size: 0.77rem; color: #8b949e; margin-top: 8px; }
+tr:hover td { background: #1c2128; }
+.hl { color: #e74c3c; font-weight: bold; }
+.num { color: #79c0ff; }
+</style></head><body>
+<h1>KOL Activity Analysis</h1>
+<p class="subtitle">Snipe speed &nbsp;•&nbsp; Hourly (JST) &nbsp;•&nbsp; Weekly &nbsp;•&nbsp; Inter-KOL lag &nbsp;|&nbsp; 14 KOLs (A–O, excl. F), sorted by snipe rate</p>
+<div class="section"><h2>1. Entry Speed from Token Creation (seconds after launch)</h2>
+<table><thead><tr>
+<th class="left">KOL</th><th class="left">Type</th>
+<th>Total</th><th>Fastest</th><th>p10</th><th>p25</th><th>Median</th><th>p75</th>
+<th>&le;60s %</th><th>&le;10s %</th><th>Speed bar (log)</th>
+</tr></thead><tbody>
+<tr>
+<td class="kol" style="color:#f28e2b;border-left:3px solid #f28e2b;padding-left:8px">B</td>
+<td><span class="badge" style="background:#e74c3c22;color:#e74c3c;border:1px solid #e74c3c;font-size:0.7rem">Ultra Sniper</span></td>
+<td class="num">7,732</td>
+<td>0s</td>
+<td style="color:#3fb950">2s</td>
+<td>4s</td>
+<td style="color:#e74c3c;font-weight:bold">10s</td>
+<td>23s</td>
+<td style="color:#e74c3c;font-weight:bold">88.3%</td>
+<td style="color:#e74c3c">51.4%</td>
+<td><div class="spwrap"><div class="spbar" style="width:5px;background:#27ae60" title="p10:2s"></div><div class="spbar" style="width:3px;background:#f39c12" title="p25:4s"></div><div class="spbar" style="width:4px;background:#e67e22" title="median:10s"></div><div class="spbar" style="width:4px;background:#c0392b" title="p75:23s"></div></div></td></tr>
+<tr>
+<td class="kol" style="color:#76b7b2;border-left:3px solid #76b7b2;padding-left:8px">D</td>
+<td><span class="badge" style="background:#e74c3c22;color:#e74c3c;border:1px solid #e74c3c;font-size:0.7rem">Ultra Sniper</span></td>
+<td class="num">3,025</td>
+<td>0s</td>
+<td style="color:#3fb950">1s</td>
+<td>2s</td>
+<td style="color:#e74c3c;font-weight:bold">5s</td>
+<td>16s</td>
+<td style="color:#e74c3c;font-weight:bold">83.5%</td>
+<td style="color:#e74c3c">69.2%</td>
+<td><div class="spwrap"><div class="spbar" style="width:3px;background:#27ae60" title="p10:1s"></div><div class="spbar" style="width:2px;background:#f39c12" title="p25:2s"></div><div class="spbar" style="width:4px;background:#e67e22" title="median:5s"></div><div class="spbar" style="width:5px;background:#c0392b" title="p75:16s"></div></div></td></tr>
+<tr>
+<td class="kol" style="color:#e15759;border-left:3px solid #e15759;padding-left:8px">C</td>
+<td><span class="badge" style="background:#e74c3c22;color:#e74c3c;border:1px solid #e74c3c;font-size:0.7rem">Ultra Sniper</span></td>
+<td class="num">3,930</td>
+<td>1s</td>
+<td style="color:#3fb950">2s</td>
+<td>5s</td>
+<td style="color:#f39c12;font-weight:bold">15s</td>
+<td>45s</td>
+<td style="color:#f39c12;font-weight:bold">79.0%</td>
+<td style="color:#f39c12">41.2%</td>
+<td><div class="spwrap"><div class="spbar" style="width:5px;background:#27ae60" title="p10:2s"></div><div class="spbar" style="width:4px;background:#f39c12" title="p25:5s"></div><div class="spbar" style="width:5px;background:#e67e22" title="median:15s"></div><div class="spbar" style="width:6px;background:#c0392b" title="p75:45s"></div></div></td></tr>
+<tr>
+<td class="kol" style="color:#ff9da7;border-left:3px solid #ff9da7;padding-left:8px">I</td>
+<td><span class="badge" style="background:#e74c3c22;color:#e74c3c;border:1px solid #e74c3c;font-size:0.7rem">Ultra Sniper</span></td>
+<td class="num">367</td>
+<td>0s</td>
+<td style="color:#3fb950">1s</td>
+<td>2s</td>
+<td style="color:#f39c12;font-weight:bold">15s</td>
+<td>51s</td>
+<td style="color:#f39c12;font-weight:bold">76.0%</td>
+<td style="color:#f39c12">47.1%</td>
+<td><div class="spwrap"><div class="spbar" style="width:3px;background:#27ae60" title="p10:1s"></div><div class="spbar" style="width:2px;background:#f39c12" title="p25:2s"></div><div class="spbar" style="width:9px;background:#e67e22" title="median:15s"></div><div class="spbar" style="width:6px;background:#c0392b" title="p75:51s"></div></div></td></tr>
+<tr>
+<td class="kol" style="color:#f4a261;border-left:3px solid #f4a261;padding-left:8px">N</td>
+<td><span class="badge" style="background:#e74c3c22;color:#e74c3c;border:1px solid #e74c3c;font-size:0.7rem">Ultra Sniper</span></td>
+<td class="num">4,096</td>
+<td>0s</td>
+<td style="color:#3fb950">2s</td>
+<td>4s</td>
+<td style="color:#f39c12;font-weight:bold">16s</td>
+<td>58s</td>
+<td style="color:#f39c12;font-weight:bold">75.7%</td>
+<td style="color:#f39c12">40.2%</td>
+<td><div class="spwrap"><div class="spbar" style="width:5px;background:#27ae60" title="p10:2s"></div><div class="spbar" style="width:3px;background:#f39c12" title="p25:4s"></div><div class="spbar" style="width:6px;background:#e67e22" title="median:16s"></div><div class="spbar" style="width:7px;background:#c0392b" title="p75:58s"></div></div></td></tr>
+<tr>
+<td class="kol" style="color:#a8dadc;border-left:3px solid #a8dadc;padding-left:8px">O</td>
+<td><span class="badge" style="background:#e74c3c22;color:#e74c3c;border:1px solid #e74c3c;font-size:0.7rem">Ultra Sniper</span></td>
+<td class="num">2,900</td>
+<td>1s</td>
+<td style="color:#3fb950">3s</td>
+<td>7s</td>
+<td style="color:#f39c12;font-weight:bold">19s</td>
+<td>70s</td>
+<td style="color:#f39c12;font-weight:bold">73.8%</td>
+<td style="color:#f39c12">34.0%</td>
+<td><div class="spwrap"><div class="spbar" style="width:7px;background:#27ae60" title="p10:3s"></div><div class="spbar" style="width:3px;background:#f39c12" title="p25:7s"></div><div class="spbar" style="width:5px;background:#e67e22" title="median:19s"></div><div class="spbar" style="width:7px;background:#c0392b" title="p75:70s"></div></div></td></tr>
+<tr>
+<td class="kol" style="color:#59a14f;border-left:3px solid #59a14f;padding-left:8px">E</td>
+<td><span class="badge" style="background:#e74c3c22;color:#e74c3c;border:1px solid #e74c3c;font-size:0.7rem">Ultra Sniper</span></td>
+<td class="num">1,099</td>
+<td>0s</td>
+<td style="color:#3fb950">1s</td>
+<td>2s</td>
+<td style="color:#f39c12;font-weight:bold">13s</td>
+<td>84s</td>
+<td style="color:#f39c12;font-weight:bold">71.3%</td>
+<td style="color:#f39c12">47.0%</td>
+<td><div class="spwrap"><div class="spbar" style="width:3px;background:#27ae60" title="p10:1s"></div><div class="spbar" style="width:2px;background:#f39c12" title="p25:2s"></div><div class="spbar" style="width:8px;background:#e67e22" title="median:13s"></div><div class="spbar" style="width:10px;background:#c0392b" title="p75:84s"></div></div></td></tr>
+<tr>
+<td class="kol" style="color:#bab0ac;border-left:3px solid #bab0ac;padding-left:8px">K</td>
+<td><span class="badge" style="background:#e74c3c22;color:#e74c3c;border:1px solid #e74c3c;font-size:0.7rem">Ultra Sniper</span></td>
+<td class="num">1,432</td>
+<td>1s</td>
+<td style="color:#3fb950">3s</td>
+<td>7s</td>
+<td style="color:#f39c12;font-weight:bold">20s</td>
+<td>108s</td>
+<td style="color:#f39c12;font-weight:bold">70.5%</td>
+<td style="color:#f39c12">34.6%</td>
+<td><div class="spwrap"><div class="spbar" style="width:7px;background:#27ae60" title="p10:3s"></div><div class="spbar" style="width:3px;background:#f39c12" title="p25:7s"></div><div class="spbar" style="width:6px;background:#e67e22" title="median:20s"></div><div class="spbar" style="width:8px;background:#c0392b" title="p75:108s"></div></div></td></tr>
+<tr>
+<td class="kol" style="color:#4e79a7;border-left:3px solid #4e79a7;padding-left:8px">A</td>
+<td><span class="badge" style="background:#3498db22;color:#3498db;border:1px solid #3498db;font-size:0.7rem">Launchpad SM</span></td>
+<td class="num">5,570</td>
+<td>1s</td>
+<td style="color:#3fb950">7s</td>
+<td>17s</td>
+<td style="color:#8b949e;font-weight:bold">39s</td>
+<td>127s</td>
+<td style="color:#8b949e;font-weight:bold">62.4%</td>
+<td style="color:#8b949e">15.4%</td>
+<td><div class="spwrap"><div class="spbar" style="width:10px;background:#27ae60" title="p10:7s"></div><div class="spbar" style="width:5px;background:#f39c12" title="p25:17s"></div><div class="spbar" style="width:4px;background:#e67e22" title="median:39s"></div><div class="spbar" style="width:6px;background:#c0392b" title="p75:127s"></div></div></td></tr>
+<tr>
+<td class="kol" style="color:#d37295;border-left:3px solid #d37295;padding-left:8px">L</td>
+<td><span class="badge" style="background:#3498db22;color:#3498db;border:1px solid #3498db;font-size:0.7rem">Launchpad SM</span></td>
+<td class="num">1,188</td>
+<td>1s</td>
+<td style="color:#3fb950">10s</td>
+<td>19s</td>
+<td style="color:#8b949e;font-weight:bold">43s</td>
+<td>139s</td>
+<td style="color:#8b949e;font-weight:bold">60.3%</td>
+<td style="color:#8b949e">11.7%</td>
+<td><div class="spwrap"><div class="spbar" style="width:12px;background:#27ae60" title="p10:10s"></div><div class="spbar" style="width:3px;background:#f39c12" title="p25:19s"></div><div class="spbar" style="width:4px;background:#e67e22" title="median:43s"></div><div class="spbar" style="width:6px;background:#c0392b" title="p75:139s"></div></div></td></tr>
+<tr>
+<td class="kol" style="color:#b07aa1;border-left:3px solid #b07aa1;padding-left:8px">H</td>
+<td><span class="badge" style="background:#3498db22;color:#3498db;border:1px solid #3498db;font-size:0.7rem">Launchpad SM</span></td>
+<td class="num">272</td>
+<td>0s</td>
+<td style="color:#3fb950">8s</td>
+<td>21s</td>
+<td style="color:#8b949e;font-weight:bold">59s</td>
+<td>211s</td>
+<td style="color:#8b949e;font-weight:bold">51.1%</td>
+<td style="color:#8b949e">14.0%</td>
+<td><div class="spwrap"><div class="spbar" style="width:11px;background:#27ae60" title="p10:8s"></div><div class="spbar" style="width:5px;background:#f39c12" title="p25:21s"></div><div class="spbar" style="width:5px;background:#e67e22" title="median:59s"></div><div class="spbar" style="width:7px;background:#c0392b" title="p75:211s"></div></div></td></tr>
+<tr>
+<td class="kol" style="color:#edc948;border-left:3px solid #edc948;padding-left:8px">G</td>
+<td><span class="badge" style="background:#3498db22;color:#3498db;border:1px solid #3498db;font-size:0.7rem">Launchpad SM</span></td>
+<td class="num">814</td>
+<td>3s</td>
+<td style="color:#3fb950">11s</td>
+<td>19s</td>
+<td style="color:#8b949e;font-weight:bold">63s</td>
+<td>262s</td>
+<td style="color:#8b949e;font-weight:bold">49.5%</td>
+<td style="color:#8b949e">9.0%</td>
+<td><div class="spwrap"><div class="spbar" style="width:13px;background:#27ae60" title="p10:11s"></div><div class="spbar" style="width:2px;background:#f39c12" title="p25:19s"></div><div class="spbar" style="width:6px;background:#e67e22" title="median:63s"></div><div class="spbar" style="width:8px;background:#c0392b" title="p75:262s"></div></div></td></tr>
+<tr>
+<td class="kol" style="color:#a0cbe8;border-left:3px solid #a0cbe8;padding-left:8px">M</td>
+<td><span class="badge" style="background:#3498db22;color:#3498db;border:1px solid #3498db;font-size:0.7rem">Launchpad SM</span></td>
+<td class="num">2,038</td>
+<td>1s</td>
+<td style="color:#3fb950">13s</td>
+<td>27s</td>
+<td style="color:#8b949e;font-weight:bold">71s</td>
+<td>268s</td>
+<td style="color:#8b949e;font-weight:bold">46.8%</td>
+<td style="color:#8b949e">7.1%</td>
+<td><div class="spwrap"><div class="spbar" style="width:13px;background:#27ae60" title="p10:13s"></div><div class="spbar" style="width:4px;background:#f39c12" title="p25:27s"></div><div class="spbar" style="width:5px;background:#e67e22" title="median:71s"></div><div class="spbar" style="width:7px;background:#c0392b" title="p75:268s"></div></div></td></tr>
+<tr>
+<td class="kol" style="color:#9c755f;border-left:3px solid #9c755f;padding-left:8px">J</td>
+<td><span class="badge" style="background:#2ecc7122;color:#2ecc71;border:1px solid #2ecc71;font-size:0.7rem">Early Buyer</span></td>
+<td class="num">152</td>
+<td>8s</td>
+<td style="color:#3fb950">34s</td>
+<td>53s</td>
+<td style="color:#8b949e;font-weight:bold">137s</td>
+<td>528s</td>
+<td style="color:#8b949e;font-weight:bold">27.6%</td>
+<td style="color:#8b949e">2.0%</td>
+<td><div class="spwrap"><div class="spbar" style="width:18px;background:#27ae60" title="p10:34s"></div><div class="spbar" style="width:2px;background:#f39c12" title="p25:53s"></div><div class="spbar" style="width:5px;background:#e67e22" title="median:137s"></div><div class="spbar" style="width:5px;background:#c0392b" title="p75:528s"></div></div></td></tr>
+</tbody></table>
+<div class="legend">
+<div class="leg-item"><div class="leg-box" style="background:#27ae60"></div>p10</div>
+<div class="leg-item"><div class="leg-box" style="background:#f39c12"></div>p10→p25</div>
+<div class="leg-item"><div class="leg-box" style="background:#e67e22"></div>p25→median</div>
+<div class="leg-item"><div class="leg-box" style="background:#c0392b"></div>median→p75</div>
+<div class="leg-item" style="margin-left:12px;font-style:italic">bar width = log scale, capped at 300s</div>
+</div>
+<p class="note"><b>Ultra Snipers confirmed:</b> D (median 5s, 69% within 10s), B (10s, 51%), E (13s, 47%), C (15s, 41%), N (16s, 40%), I (15s, 47%). All fire within the first 1-2 blocks of token creation. Launchpad SM group (A, L, H, G, M) enters 39-71s median — using launchpad UI, not bots.</p>
+</div>
+<div class="section"><h2>2. Hourly Activity Heatmap (JST)</h2>
+<table><thead><tr><th class="left">KOL</th><th class="left">Type</th>
+<th>00</th>
+<th>01</th>
+<th>02</th>
+<th>03</th>
+<th>04</th>
+<th>05</th>
+<th>06</th>
+<th>07</th>
+<th>08</th>
+<th>09</th>
+<th>10</th>
+<th>11</th>
+<th>12</th>
+<th>13</th>
+<th>14</th>
+<th>15</th>
+<th>16</th>
+<th>17</th>
+<th>18</th>
+<th>19</th>
+<th>20</th>
+<th>21</th>
+<th>22</th>
+<th>23</th>
+<th>Night<br>0–4</th><th>Morn<br>5–10</th><th>Noon<br>11–15</th><th>Eve<br>16–19</th><th>Late<br>20–23</th></tr></thead><tbody>
+<tr>
+<td class="kol" style="color:#f28e2b;border-left:3px solid #f28e2b;padding-left:8px">B</td>
+<td style="font-size:0.7rem;color:#e74c3c">Ultra Sniper</td>
+<td class="hc" style="background:#2980b9">6%</td>
+<td class="hc" style="background:#1a5276">5%</td>
+<td class="hc" style="background:#0f3460">2%</td>
+<td class="hc" style="background:#1a1a2e"></td>
+<td class="hc" style="background:#1a1a2e"></td>
+<td class="hc" style="background:#1a1a2e"></td>
+<td class="hc" style="background:#1a1a2e"></td>
+<td class="hc" style="background:#1a1a2e"></td>
+<td class="hc" style="background:#1a1a2e"></td>
+<td class="hc" style="background:#1a1a2e"></td>
+<td class="hc" style="background:#16213e"></td>
+<td class="hc" style="background:#1a5276">4%</td>
+<td class="hc" style="background:#c0392b">7%</td>
+<td class="hc" style="background:#2980b9">5%</td>
+<td class="hc" style="background:#2980b9">7%</td>
+<td class="hc" style="background:#c0392b">8%</td>
+<td class="hc" style="background:#c0392b">8%</td>
+<td class="hc" style="background:#c0392b">8%</td>
+<td class="hc" style="background:#c0392b">7%</td>
+<td class="hc" style="background:#2980b9">5%</td>
+<td class="hc" style="background:#2980b9">5%</td>
+<td class="hc" style="background:#2980b9">7%</td>
+<td class="hc" style="background:#c0392b">7%</td>
+<td class="hc" style="background:#2980b9">7%</td>
+<td>14%</td>
+<td>1%</td>
+<td class="hl">31%</td>
+<td>28%</td>
+<td>26%</td>
+</tr>
+<tr>
+<td class="kol" style="color:#76b7b2;border-left:3px solid #76b7b2;padding-left:8px">D</td>
+<td style="font-size:0.7rem;color:#e74c3c">Ultra Sniper</td>
+<td class="hc" style="background:#2980b9">7%</td>
+<td class="hc" style="background:#1a5276">5%</td>
+<td class="hc" style="background:#16213e">2%</td>
+<td class="hc" style="background:#1a1a2e"></td>
+<td class="hc" style="background:#1a1a2e"></td>
+<td class="hc" style="background:#1a1a2e"></td>
+<td class="hc" style="background:#1a1a2e"></td>
+<td class="hc" style="background:#1a1a2e"></td>
+<td class="hc" style="background:#1a1a2e"></td>
+<td class="hc" style="background:#1a1a2e"></td>
+<td class="hc" style="background:#1a1a2e"></td>
+<td class="hc" style="background:#0f3460">3%</td>
+<td class="hc" style="background:#2980b9">5%</td>
+<td class="hc" style="background:#2980b9">6%</td>
+<td class="hc" style="background:#2980b9">5%</td>
+<td class="hc" style="background:#c0392b">8%</td>
+<td class="hc" style="background:#c0392b">8%</td>
+<td class="hc" style="background:#c0392b">8%</td>
+<td class="hc" style="background:#c0392b">8%</td>
+<td class="hc" style="background:#2980b9">6%</td>
+<td class="hc" style="background:#2980b9">5%</td>
+<td class="hc" style="background:#c0392b">8%</td>
+<td class="hc" style="background:#c0392b">7%</td>
+<td class="hc" style="background:#c0392b">9%</td>
+<td>14%</td>
+<td>0%</td>
+<td>27%</td>
+<td class="hl">30%</td>
+<td>29%</td>
+</tr>
+<tr>
+<td class="kol" style="color:#e15759;border-left:3px solid #e15759;padding-left:8px">C</td>
+<td style="font-size:0.7rem;color:#e74c3c">Ultra Sniper</td>
+<td class="hc" style="background:#1a5276">4%</td>
+<td class="hc" style="background:#1a5276">4%</td>
+<td class="hc" style="background:#16213e">2%</td>
+<td class="hc" style="background:#16213e"></td>
+<td class="hc" style="background:#1a1a2e"></td>
+<td class="hc" style="background:#1a1a2e"></td>
+<td class="hc" style="background:#1a1a2e"></td>
+<td class="hc" style="background:#1a1a2e"></td>
+<td class="hc" style="background:#1a1a2e"></td>
+<td class="hc" style="background:#1a1a2e"></td>
+<td class="hc" style="background:#16213e"></td>
+<td class="hc" style="background:#1a5276">4%</td>
+<td class="hc" style="background:#c0392b">9%</td>
+<td class="hc" style="background:#c0392b">7%</td>
+<td class="hc" style="background:#2980b9">7%</td>
+<td class="hc" style="background:#c0392b">10%</td>
+<td class="hc" style="background:#c0392b">7%</td>
+<td class="hc" style="background:#c0392b">8%</td>
+<td class="hc" style="background:#2980b9">6%</td>
+<td class="hc" style="background:#2980b9">5%</td>
+<td class="hc" style="background:#1a5276">4%</td>
+<td class="hc" style="background:#c0392b">9%</td>
+<td class="hc" style="background:#2980b9">7%</td>
+<td class="hc" style="background:#2980b9">6%</td>
+<td>11%</td>
+<td>1%</td>
+<td class="hl">37%</td>
+<td>26%</td>
+<td>25%</td>
+</tr>
+<tr>
+<td class="kol" style="color:#ff9da7;border-left:3px solid #ff9da7;padding-left:8px">I</td>
+<td style="font-size:0.7rem;color:#e74c3c">Ultra Sniper</td>
+<td class="hc" style="background:#2980b9">7%</td>
+<td class="hc" style="background:#1a5276">5%</td>
+<td class="hc" style="background:#1a5276">4%</td>
+<td class="hc" style="background:#0f3460">3%</td>
+<td class="hc" style="background:#1a5276">4%</td>
+<td class="hc" style="background:#0f3460">2%</td>
+<td class="hc" style="background:#1a1a2e"></td>
+<td class="hc" style="background:#16213e"></td>
+<td class="hc" style="background:#16213e">2%</td>
+<td class="hc" style="background:#16213e">1%</td>
+<td class="hc" style="background:#16213e"></td>
+<td class="hc" style="background:#2980b9">5%</td>
+<td class="hc" style="background:#16213e"></td>
+<td class="hc" style="background:#0f3460">3%</td>
+<td class="hc" style="background:#16213e">1%</td>
+<td class="hc" style="background:#c0392b">8%</td>
+<td class="hc" style="background:#c0392b">10%</td>
+<td class="hc" style="background:#c0392b">8%</td>
+<td class="hc" style="background:#2980b9">5%</td>
+<td class="hc" style="background:#2980b9">7%</td>
+<td class="hc" style="background:#0f3460">3%</td>
+<td class="hc" style="background:#2980b9">6%</td>
+<td class="hc" style="background:#1a5276">5%</td>
+<td class="hc" style="background:#2980b9">7%</td>
+<td>23%</td>
+<td>7%</td>
+<td>19%</td>
+<td class="hl">30%</td>
+<td>21%</td>
+</tr>
+<tr>
+<td class="kol" style="color:#f4a261;border-left:3px solid #f4a261;padding-left:8px">N</td>
+<td style="font-size:0.7rem;color:#e74c3c">Ultra Sniper</td>
+<td class="hc" style="background:#2980b9">7%</td>
+<td class="hc" style="background:#2980b9">5%</td>
+<td class="hc" style="background:#0f3460">3%</td>
+<td class="hc" style="background:#16213e"></td>
+<td class="hc" style="background:#1a1a2e"></td>
+<td class="hc" style="background:#1a1a2e"></td>
+<td class="hc" style="background:#1a1a2e"></td>
+<td class="hc" style="background:#1a1a2e"></td>
+<td class="hc" style="background:#1a1a2e"></td>
+<td class="hc" style="background:#1a1a2e"></td>
+<td class="hc" style="background:#1a1a2e"></td>
+<td class="hc" style="background:#16213e">1%</td>
+<td class="hc" style="background:#1a5276">4%</td>
+<td class="hc" style="background:#1a5276">4%</td>
+<td class="hc" style="background:#2980b9">6%</td>
+<td class="hc" style="background:#c0392b">7%</td>
+<td class="hc" style="background:#c0392b">8%</td>
+<td class="hc" style="background:#2980b9">7%</td>
+<td class="hc" style="background:#c0392b">8%</td>
+<td class="hc" style="background:#2980b9">6%</td>
+<td class="hc" style="background:#2980b9">5%</td>
+<td class="hc" style="background:#c0392b">9%</td>
+<td class="hc" style="background:#c0392b">10%</td>
+<td class="hc" style="background:#c0392b">9%</td>
+<td>15%</td>
+<td>0%</td>
+<td>22%</td>
+<td>29%</td>
+<td class="hl">33%</td>
+</tr>
+<tr>
+<td class="kol" style="color:#a8dadc;border-left:3px solid #a8dadc;padding-left:8px">O</td>
+<td style="font-size:0.7rem;color:#e74c3c">Ultra Sniper</td>
+<td class="hc" style="background:#1a5276">4%</td>
+<td class="hc" style="background:#16213e">2%</td>
+<td class="hc" style="background:#16213e"></td>
+<td class="hc" style="background:#1a1a2e"></td>
+<td class="hc" style="background:#1a1a2e"></td>
+<td class="hc" style="background:#1a1a2e"></td>
+<td class="hc" style="background:#1a1a2e"></td>
+<td class="hc" style="background:#1a1a2e"></td>
+<td class="hc" style="background:#1a1a2e"></td>
+<td class="hc" style="background:#1a1a2e"></td>
+<td class="hc" style="background:#0f3460">2%</td>
+<td class="hc" style="background:#1a5276">4%</td>
+<td class="hc" style="background:#c0392b">8%</td>
+<td class="hc" style="background:#1a5276">5%</td>
+<td class="hc" style="background:#c0392b">8%</td>
+<td class="hc" style="background:#c0392b">10%</td>
+<td class="hc" style="background:#c0392b">10%</td>
+<td class="hc" style="background:#c0392b">9%</td>
+<td class="hc" style="background:#c0392b">8%</td>
+<td class="hc" style="background:#1a5276">5%</td>
+<td class="hc" style="background:#1a5276">5%</td>
+<td class="hc" style="background:#c0392b">8%</td>
+<td class="hc" style="background:#c0392b">7%</td>
+<td class="hc" style="background:#1a5276">4%</td>
+<td>7%</td>
+<td>2%</td>
+<td class="hl">35%</td>
+<td>32%</td>
+<td>24%</td>
+</tr>
+<tr>
+<td class="kol" style="color:#59a14f;border-left:3px solid #59a14f;padding-left:8px">E</td>
+<td style="font-size:0.7rem;color:#e74c3c">Ultra Sniper</td>
+<td class="hc" style="background:#c0392b">8%</td>
+<td class="hc" style="background:#2980b9">6%</td>
+<td class="hc" style="background:#0f3460">3%</td>
+<td class="hc" style="background:#16213e">1%</td>
+<td class="hc" style="background:#1a1a2e"></td>
+<td class="hc" style="background:#1a1a2e"></td>
+<td class="hc" style="background:#1a1a2e"></td>
+<td class="hc" style="background:#1a1a2e"></td>
+<td class="hc" style="background:#1a1a2e"></td>
+<td class="hc" style="background:#1a1a2e"></td>
+<td class="hc" style="background:#1a1a2e"></td>
+<td class="hc" style="background:#16213e"></td>
+<td class="hc" style="background:#0f3460">3%</td>
+<td class="hc" style="background:#16213e">1%</td>
+<td class="hc" style="background:#2980b9">5%</td>
+<td class="hc" style="background:#c0392b">9%</td>
+<td class="hc" style="background:#c0392b">12%</td>
+<td class="hc" style="background:#c0392b">9%</td>
+<td class="hc" style="background:#1a5276">5%</td>
+<td class="hc" style="background:#2980b9">6%</td>
+<td class="hc" style="background:#1a5276">5%</td>
+<td class="hc" style="background:#2980b9">7%</td>
+<td class="hc" style="background:#c0392b">7%</td>
+<td class="hc" style="background:#c0392b">12%</td>
+<td>19%</td>
+<td>0%</td>
+<td>19%</td>
+<td class="hl">31%</td>
+<td>31%</td>
+</tr>
+<tr>
+<td class="kol" style="color:#bab0ac;border-left:3px solid #bab0ac;padding-left:8px">K</td>
+<td style="font-size:0.7rem;color:#e74c3c">Ultra Sniper</td>
+<td class="hc" style="background:#1a5276">5%</td>
+<td class="hc" style="background:#2980b9">6%</td>
+<td class="hc" style="background:#1a1a2e"></td>
+<td class="hc" style="background:#1a1a2e"></td>
+<td class="hc" style="background:#1a1a2e"></td>
+<td class="hc" style="background:#1a1a2e"></td>
+<td class="hc" style="background:#1a1a2e"></td>
+<td class="hc" style="background:#1a1a2e"></td>
+<td class="hc" style="background:#1a1a2e"></td>
+<td class="hc" style="background:#1a1a2e"></td>
+<td class="hc" style="background:#16213e">2%</td>
+<td class="hc" style="background:#0f3460">3%</td>
+<td class="hc" style="background:#2980b9">6%</td>
+<td class="hc" style="background:#2980b9">6%</td>
+<td class="hc" style="background:#c0392b">8%</td>
+<td class="hc" style="background:#c0392b">13%</td>
+<td class="hc" style="background:#2980b9">6%</td>
+<td class="hc" style="background:#2980b9">7%</td>
+<td class="hc" style="background:#2980b9">6%</td>
+<td class="hc" style="background:#1a5276">4%</td>
+<td class="hc" style="background:#1a5276">4%</td>
+<td class="hc" style="background:#c0392b">10%</td>
+<td class="hc" style="background:#2980b9">7%</td>
+<td class="hc" style="background:#2980b9">6%</td>
+<td>11%</td>
+<td>2%</td>
+<td class="hl">37%</td>
+<td>23%</td>
+<td>27%</td>
+</tr>
+<tr>
+<td class="kol" style="color:#4e79a7;border-left:3px solid #4e79a7;padding-left:8px">A</td>
+<td style="font-size:0.7rem;color:#3498db">Launchpad SM</td>
+<td class="hc" style="background:#2980b9">6%</td>
+<td class="hc" style="background:#2980b9">5%</td>
+<td class="hc" style="background:#0f3460">2%</td>
+<td class="hc" style="background:#16213e">1%</td>
+<td class="hc" style="background:#1a1a2e"></td>
+<td class="hc" style="background:#1a1a2e"></td>
+<td class="hc" style="background:#1a1a2e"></td>
+<td class="hc" style="background:#1a1a2e"></td>
+<td class="hc" style="background:#1a1a2e"></td>
+<td class="hc" style="background:#16213e"></td>
+<td class="hc" style="background:#0f3460">2%</td>
+<td class="hc" style="background:#2980b9">6%</td>
+<td class="hc" style="background:#c0392b">7%</td>
+<td class="hc" style="background:#2980b9">7%</td>
+<td class="hc" style="background:#2980b9">6%</td>
+<td class="hc" style="background:#2980b9">7%</td>
+<td class="hc" style="background:#2980b9">7%</td>
+<td class="hc" style="background:#2980b9">7%</td>
+<td class="hc" style="background:#2980b9">7%</td>
+<td class="hc" style="background:#1a5276">5%</td>
+<td class="hc" style="background:#1a5276">4%</td>
+<td class="hc" style="background:#2980b9">7%</td>
+<td class="hc" style="background:#c0392b">7%</td>
+<td class="hc" style="background:#2980b9">7%</td>
+<td>15%</td>
+<td>3%</td>
+<td class="hl">33%</td>
+<td>25%</td>
+<td>25%</td>
+</tr>
+<tr>
+<td class="kol" style="color:#d37295;border-left:3px solid #d37295;padding-left:8px">L</td>
+<td style="font-size:0.7rem;color:#3498db">Launchpad SM</td>
+<td class="hc" style="background:#1a5276">4%</td>
+<td class="hc" style="background:#1a5276">4%</td>
+<td class="hc" style="background:#16213e">1%</td>
+<td class="hc" style="background:#1a1a2e"></td>
+<td class="hc" style="background:#1a1a2e"></td>
+<td class="hc" style="background:#1a1a2e"></td>
+<td class="hc" style="background:#1a1a2e"></td>
+<td class="hc" style="background:#1a1a2e"></td>
+<td class="hc" style="background:#1a1a2e"></td>
+<td class="hc" style="background:#1a1a2e"></td>
+<td class="hc" style="background:#1a1a2e"></td>
+<td class="hc" style="background:#16213e">1%</td>
+<td class="hc" style="background:#0f3460">3%</td>
+<td class="hc" style="background:#2980b9">5%</td>
+<td class="hc" style="background:#2980b9">7%</td>
+<td class="hc" style="background:#c0392b">11%</td>
+<td class="hc" style="background:#c0392b">11%</td>
+<td class="hc" style="background:#c0392b">9%</td>
+<td class="hc" style="background:#c0392b">9%</td>
+<td class="hc" style="background:#c0392b">7%</td>
+<td class="hc" style="background:#2980b9">5%</td>
+<td class="hc" style="background:#c0392b">9%</td>
+<td class="hc" style="background:#2980b9">6%</td>
+<td class="hc" style="background:#2980b9">6%</td>
+<td>10%</td>
+<td>0%</td>
+<td>28%</td>
+<td class="hl">37%</td>
+<td>26%</td>
+</tr>
+<tr>
+<td class="kol" style="color:#b07aa1;border-left:3px solid #b07aa1;padding-left:8px">H</td>
+<td style="font-size:0.7rem;color:#3498db">Launchpad SM</td>
+<td class="hc" style="background:#c0392b">15%</td>
+<td class="hc" style="background:#c0392b">9%</td>
+<td class="hc" style="background:#16213e"></td>
+<td class="hc" style="background:#0f3460">3%</td>
+<td class="hc" style="background:#16213e">1%</td>
+<td class="hc" style="background:#16213e">1%</td>
+<td class="hc" style="background:#1a1a2e"></td>
+<td class="hc" style="background:#1a1a2e"></td>
+<td class="hc" style="background:#1a1a2e"></td>
+<td class="hc" style="background:#1a1a2e"></td>
+<td class="hc" style="background:#16213e">1%</td>
+<td class="hc" style="background:#16213e"></td>
+<td class="hc" style="background:#16213e">1%</td>
+<td class="hc" style="background:#0f3460">2%</td>
+<td class="hc" style="background:#0f3460">2%</td>
+<td class="hc" style="background:#16213e">2%</td>
+<td class="hc" style="background:#2980b9">5%</td>
+<td class="hc" style="background:#2980b9">6%</td>
+<td class="hc" style="background:#2980b9">6%</td>
+<td class="hc" style="background:#0f3460">3%</td>
+<td class="hc" style="background:#1a5276">5%</td>
+<td class="hc" style="background:#c0392b">17%</td>
+<td class="hc" style="background:#c0392b">9%</td>
+<td class="hc" style="background:#c0392b">8%</td>
+<td>29%</td>
+<td>3%</td>
+<td>8%</td>
+<td>21%</td>
+<td class="hl">39%</td>
+</tr>
+<tr>
+<td class="kol" style="color:#edc948;border-left:3px solid #edc948;padding-left:8px">G</td>
+<td style="font-size:0.7rem;color:#3498db">Launchpad SM</td>
+<td class="hc" style="background:#c0392b">8%</td>
+<td class="hc" style="background:#c0392b">8%</td>
+<td class="hc" style="background:#0f3460">3%</td>
+<td class="hc" style="background:#16213e">2%</td>
+<td class="hc" style="background:#16213e"></td>
+<td class="hc" style="background:#1a1a2e"></td>
+<td class="hc" style="background:#1a1a2e"></td>
+<td class="hc" style="background:#1a1a2e"></td>
+<td class="hc" style="background:#1a1a2e"></td>
+<td class="hc" style="background:#1a1a2e"></td>
+<td class="hc" style="background:#16213e"></td>
+<td class="hc" style="background:#0f3460">3%</td>
+<td class="hc" style="background:#c0392b">8%</td>
+<td class="hc" style="background:#c0392b">7%</td>
+<td class="hc" style="background:#2980b9">6%</td>
+<td class="hc" style="background:#2980b9">6%</td>
+<td class="hc" style="background:#1a5276">4%</td>
+<td class="hc" style="background:#1a5276">4%</td>
+<td class="hc" style="background:#1a5276">4%</td>
+<td class="hc" style="background:#0f3460">3%</td>
+<td class="hc" style="background:#1a5276">4%</td>
+<td class="hc" style="background:#c0392b">7%</td>
+<td class="hc" style="background:#c0392b">8%</td>
+<td class="hc" style="background:#c0392b">11%</td>
+<td>22%</td>
+<td>2%</td>
+<td>31%</td>
+<td>15%</td>
+<td class="hl">31%</td>
+</tr>
+<tr>
+<td class="kol" style="color:#a0cbe8;border-left:3px solid #a0cbe8;padding-left:8px">M</td>
+<td style="font-size:0.7rem;color:#3498db">Launchpad SM</td>
+<td class="hc" style="background:#2980b9">5%</td>
+<td class="hc" style="background:#0f3460">3%</td>
+<td class="hc" style="background:#16213e">2%</td>
+<td class="hc" style="background:#16213e"></td>
+<td class="hc" style="background:#1a1a2e"></td>
+<td class="hc" style="background:#16213e"></td>
+<td class="hc" style="background:#1a1a2e"></td>
+<td class="hc" style="background:#16213e"></td>
+<td class="hc" style="background:#16213e">2%</td>
+<td class="hc" style="background:#1a5276">4%</td>
+<td class="hc" style="background:#2980b9">6%</td>
+<td class="hc" style="background:#c0392b">10%</td>
+<td class="hc" style="background:#2980b9">6%</td>
+<td class="hc" style="background:#1a5276">5%</td>
+<td class="hc" style="background:#1a5276">4%</td>
+<td class="hc" style="background:#2980b9">5%</td>
+<td class="hc" style="background:#2980b9">5%</td>
+<td class="hc" style="background:#1a5276">5%</td>
+<td class="hc" style="background:#2980b9">6%</td>
+<td class="hc" style="background:#2980b9">6%</td>
+<td class="hc" style="background:#2980b9">6%</td>
+<td class="hc" style="background:#1a5276">4%</td>
+<td class="hc" style="background:#1a5276">5%</td>
+<td class="hc" style="background:#c0392b">8%</td>
+<td>12%</td>
+<td>13%</td>
+<td class="hl">30%</td>
+<td>22%</td>
+<td>23%</td>
+</tr>
+<tr>
+<td class="kol" style="color:#9c755f;border-left:3px solid #9c755f;padding-left:8px">J</td>
+<td style="font-size:0.7rem;color:#2ecc71">Early Buyer</td>
+<td class="hc" style="background:#c0392b">10%</td>
+<td class="hc" style="background:#2980b9">5%</td>
+<td class="hc" style="background:#16213e">2%</td>
+<td class="hc" style="background:#0f3460">3%</td>
+<td class="hc" style="background:#16213e">1%</td>
+<td class="hc" style="background:#16213e"></td>
+<td class="hc" style="background:#16213e">1%</td>
+<td class="hc" style="background:#1a1a2e"></td>
+<td class="hc" style="background:#1a1a2e"></td>
+<td class="hc" style="background:#16213e"></td>
+<td class="hc" style="background:#16213e">1%</td>
+<td class="hc" style="background:#1a5276">4%</td>
+<td class="hc" style="background:#c0392b">9%</td>
+<td class="hc" style="background:#16213e"></td>
+<td class="hc" style="background:#0f3460">3%</td>
+<td class="hc" style="background:#2980b9">6%</td>
+<td class="hc" style="background:#c0392b">8%</td>
+<td class="hc" style="background:#2980b9">6%</td>
+<td class="hc" style="background:#2980b9">6%</td>
+<td class="hc" style="background:#16213e">1%</td>
+<td class="hc" style="background:#1a5276">4%</td>
+<td class="hc" style="background:#c0392b">12%</td>
+<td class="hc" style="background:#c0392b">9%</td>
+<td class="hc" style="background:#c0392b">7%</td>
+<td>21%</td>
+<td>3%</td>
+<td>22%</td>
+<td>22%</td>
+<td class="hl">32%</td>
+</tr>
+</tbody></table>
+<div class="legend">
+<div class="leg-item"><div class="leg-box" style="background:#16213e"></div>&lt;3%</div>
+<div class="leg-item"><div class="leg-box" style="background:#0f3460"></div>3-5%</div>
+<div class="leg-item"><div class="leg-box" style="background:#1a5276"></div>5-7%</div>
+<div class="leg-item"><div class="leg-box" style="background:#2980b9"></div>7-9%</div>
+<div class="leg-item"><div class="leg-box" style="background:#c0392b"></div>9%+</div>
+</div></div>
+<div class="section"><h2>3. Time-Window Breakdown per KOL</h2>
+<table><thead><tr><th class="left">KOL</th><th class="left">Type</th><th class="left">Top 3 hours (JST)</th>
+<th>Night 0–4</th><th>Morn 5–10</th><th>Noon 11–15</th><th>Eve 16–19</th><th>Late 20–23</th><th class="left">Bar</th></tr></thead><tbody>
+<tr>
+<td class="kol" style="color:#f28e2b;border-left:3px solid #f28e2b;padding-left:8px">B</td>
+<td style="font-size:0.7rem;color:#e74c3c">Ultra Sniper</td>
+<td style="text-align:left;font-size:0.78rem">16:00 (8%), 15:00 (8%), 17:00 (8%)</td>
+<td>14%</td>
+<td>1%</td>
+<td class="hl">31%</td>
+<td>28%</td>
+<td>26%</td>
+<td><div class="bar-wrap"><div class="bar" style="width:24px;background:#4a235a" title="night: 14%"></div><div class="bar" style="width:1px;background:#1a5276" title="morning: 1%"></div><div class="bar" style="width:55px;background:#1e8449" title="noon: 31%"></div><div class="bar" style="width:50px;background:#b7770d" title="eve: 28%"></div><div class="bar" style="width:47px;background:#922b21" title="late: 26%"></div></div></td></tr>
+<tr>
+<td class="kol" style="color:#76b7b2;border-left:3px solid #76b7b2;padding-left:8px">D</td>
+<td style="font-size:0.7rem;color:#e74c3c">Ultra Sniper</td>
+<td style="text-align:left;font-size:0.78rem">23:00 (9%), 16:00 (8%), 17:00 (8%)</td>
+<td>14%</td>
+<td>0%</td>
+<td>27%</td>
+<td class="hl">30%</td>
+<td>29%</td>
+<td><div class="bar-wrap"><div class="bar" style="width:25px;background:#4a235a" title="night: 14%"></div><div class="bar" style="width:1px;background:#1a5276" title="morning: 0%"></div><div class="bar" style="width:48px;background:#1e8449" title="noon: 27%"></div><div class="bar" style="width:54px;background:#b7770d" title="eve: 30%"></div><div class="bar" style="width:52px;background:#922b21" title="late: 29%"></div></div></td></tr>
+<tr>
+<td class="kol" style="color:#e15759;border-left:3px solid #e15759;padding-left:8px">C</td>
+<td style="font-size:0.7rem;color:#e74c3c">Ultra Sniper</td>
+<td style="text-align:left;font-size:0.78rem">15:00 (10%), 12:00 (9%), 21:00 (9%)</td>
+<td>11%</td>
+<td>1%</td>
+<td class="hl">37%</td>
+<td>26%</td>
+<td>25%</td>
+<td><div class="bar-wrap"><div class="bar" style="width:19px;background:#4a235a" title="night: 11%"></div><div class="bar" style="width:2px;background:#1a5276" title="morning: 1%"></div><div class="bar" style="width:66px;background:#1e8449" title="noon: 37%"></div><div class="bar" style="width:47px;background:#b7770d" title="eve: 26%"></div><div class="bar" style="width:44px;background:#922b21" title="late: 25%"></div></div></td></tr>
+<tr>
+<td class="kol" style="color:#ff9da7;border-left:3px solid #ff9da7;padding-left:8px">I</td>
+<td style="font-size:0.7rem;color:#e74c3c">Ultra Sniper</td>
+<td style="text-align:left;font-size:0.78rem">16:00 (10%), 15:00 (8%), 17:00 (8%)</td>
+<td>23%</td>
+<td>7%</td>
+<td>19%</td>
+<td class="hl">30%</td>
+<td>21%</td>
+<td><div class="bar-wrap"><div class="bar" style="width:41px;background:#4a235a" title="night: 23%"></div><div class="bar" style="width:12px;background:#1a5276" title="morning: 7%"></div><div class="bar" style="width:33px;background:#1e8449" title="noon: 19%"></div><div class="bar" style="width:54px;background:#b7770d" title="eve: 30%"></div><div class="bar" style="width:37px;background:#922b21" title="late: 21%"></div></div></td></tr>
+<tr>
+<td class="kol" style="color:#f4a261;border-left:3px solid #f4a261;padding-left:8px">N</td>
+<td style="font-size:0.7rem;color:#e74c3c">Ultra Sniper</td>
+<td style="text-align:left;font-size:0.78rem">22:00 (10%), 23:00 (9%), 21:00 (9%)</td>
+<td>15%</td>
+<td>0%</td>
+<td>22%</td>
+<td>29%</td>
+<td class="hl">33%</td>
+<td><div class="bar-wrap"><div class="bar" style="width:27px;background:#4a235a" title="night: 15%"></div><div class="bar" style="width:1px;background:#1a5276" title="morning: 0%"></div><div class="bar" style="width:40px;background:#1e8449" title="noon: 22%"></div><div class="bar" style="width:52px;background:#b7770d" title="eve: 29%"></div><div class="bar" style="width:58px;background:#922b21" title="late: 33%"></div></div></td></tr>
+<tr>
+<td class="kol" style="color:#a8dadc;border-left:3px solid #a8dadc;padding-left:8px">O</td>
+<td style="font-size:0.7rem;color:#e74c3c">Ultra Sniper</td>
+<td style="text-align:left;font-size:0.78rem">15:00 (10%), 16:00 (10%), 17:00 (9%)</td>
+<td>7%</td>
+<td>2%</td>
+<td class="hl">35%</td>
+<td>32%</td>
+<td>24%</td>
+<td><div class="bar-wrap"><div class="bar" style="width:12px;background:#4a235a" title="night: 7%"></div><div class="bar" style="width:4px;background:#1a5276" title="morning: 2%"></div><div class="bar" style="width:62px;background:#1e8449" title="noon: 35%"></div><div class="bar" style="width:57px;background:#b7770d" title="eve: 32%"></div><div class="bar" style="width:43px;background:#922b21" title="late: 24%"></div></div></td></tr>
+<tr>
+<td class="kol" style="color:#59a14f;border-left:3px solid #59a14f;padding-left:8px">E</td>
+<td style="font-size:0.7rem;color:#e74c3c">Ultra Sniper</td>
+<td style="text-align:left;font-size:0.78rem">23:00 (12%), 16:00 (12%), 15:00 (9%)</td>
+<td>19%</td>
+<td>0%</td>
+<td>19%</td>
+<td class="hl">31%</td>
+<td>31%</td>
+<td><div class="bar-wrap"><div class="bar" style="width:33px;background:#4a235a" title="night: 19%"></div><div class="bar" style="width:1px;background:#1a5276" title="morning: 0%"></div><div class="bar" style="width:34px;background:#1e8449" title="noon: 19%"></div><div class="bar" style="width:55px;background:#b7770d" title="eve: 31%"></div><div class="bar" style="width:55px;background:#922b21" title="late: 31%"></div></div></td></tr>
+<tr>
+<td class="kol" style="color:#bab0ac;border-left:3px solid #bab0ac;padding-left:8px">K</td>
+<td style="font-size:0.7rem;color:#e74c3c">Ultra Sniper</td>
+<td style="text-align:left;font-size:0.78rem">15:00 (13%), 21:00 (10%), 14:00 (8%)</td>
+<td>11%</td>
+<td>2%</td>
+<td class="hl">37%</td>
+<td>23%</td>
+<td>27%</td>
+<td><div class="bar-wrap"><div class="bar" style="width:19px;background:#4a235a" title="night: 11%"></div><div class="bar" style="width:3px;background:#1a5276" title="morning: 2%"></div><div class="bar" style="width:66px;background:#1e8449" title="noon: 37%"></div><div class="bar" style="width:41px;background:#b7770d" title="eve: 23%"></div><div class="bar" style="width:49px;background:#922b21" title="late: 27%"></div></div></td></tr>
+<tr>
+<td class="kol" style="color:#4e79a7;border-left:3px solid #4e79a7;padding-left:8px">A</td>
+<td style="font-size:0.7rem;color:#3498db">Launchpad SM</td>
+<td style="text-align:left;font-size:0.78rem">12:00 (7%), 22:00 (7%), 21:00 (7%)</td>
+<td>15%</td>
+<td>3%</td>
+<td class="hl">33%</td>
+<td>25%</td>
+<td>25%</td>
+<td><div class="bar-wrap"><div class="bar" style="width:26px;background:#4a235a" title="night: 15%"></div><div class="bar" style="width:5px;background:#1a5276" title="morning: 3%"></div><div class="bar" style="width:59px;background:#1e8449" title="noon: 33%"></div><div class="bar" style="width:44px;background:#b7770d" title="eve: 25%"></div><div class="bar" style="width:44px;background:#922b21" title="late: 25%"></div></div></td></tr>
+<tr>
+<td class="kol" style="color:#d37295;border-left:3px solid #d37295;padding-left:8px">L</td>
+<td style="font-size:0.7rem;color:#3498db">Launchpad SM</td>
+<td style="text-align:left;font-size:0.78rem">15:00 (11%), 16:00 (11%), 18:00 (9%)</td>
+<td>10%</td>
+<td>0%</td>
+<td>28%</td>
+<td class="hl">37%</td>
+<td>26%</td>
+<td><div class="bar-wrap"><div class="bar" style="width:17px;background:#4a235a" title="night: 10%"></div><div class="bar" style="width:1px;background:#1a5276" title="morning: 0%"></div><div class="bar" style="width:49px;background:#1e8449" title="noon: 28%"></div><div class="bar" style="width:65px;background:#b7770d" title="eve: 37%"></div><div class="bar" style="width:46px;background:#922b21" title="late: 26%"></div></div></td></tr>
+<tr>
+<td class="kol" style="color:#b07aa1;border-left:3px solid #b07aa1;padding-left:8px">H</td>
+<td style="font-size:0.7rem;color:#3498db">Launchpad SM</td>
+<td style="text-align:left;font-size:0.78rem">21:00 (17%), 00:00 (15%), 01:00 (9%)</td>
+<td>29%</td>
+<td>3%</td>
+<td>8%</td>
+<td>21%</td>
+<td class="hl">39%</td>
+<td><div class="bar-wrap"><div class="bar" style="width:52px;background:#4a235a" title="night: 29%"></div><div class="bar" style="width:5px;background:#1a5276" title="morning: 3%"></div><div class="bar" style="width:14px;background:#1e8449" title="noon: 8%"></div><div class="bar" style="width:37px;background:#b7770d" title="eve: 21%"></div><div class="bar" style="width:69px;background:#922b21" title="late: 39%"></div></div></td></tr>
+<tr>
+<td class="kol" style="color:#edc948;border-left:3px solid #edc948;padding-left:8px">G</td>
+<td style="font-size:0.7rem;color:#3498db">Launchpad SM</td>
+<td style="text-align:left;font-size:0.78rem">23:00 (11%), 22:00 (8%), 01:00 (8%)</td>
+<td>22%</td>
+<td>2%</td>
+<td>31%</td>
+<td>15%</td>
+<td class="hl">31%</td>
+<td><div class="bar-wrap"><div class="bar" style="width:38px;background:#4a235a" title="night: 22%"></div><div class="bar" style="width:3px;background:#1a5276" title="morning: 2%"></div><div class="bar" style="width:54px;background:#1e8449" title="noon: 31%"></div><div class="bar" style="width:26px;background:#b7770d" title="eve: 15%"></div><div class="bar" style="width:55px;background:#922b21" title="late: 31%"></div></div></td></tr>
+<tr>
+<td class="kol" style="color:#a0cbe8;border-left:3px solid #a0cbe8;padding-left:8px">M</td>
+<td style="font-size:0.7rem;color:#3498db">Launchpad SM</td>
+<td style="text-align:left;font-size:0.78rem">11:00 (10%), 23:00 (8%), 12:00 (6%)</td>
+<td>12%</td>
+<td>13%</td>
+<td class="hl">30%</td>
+<td>22%</td>
+<td>23%</td>
+<td><div class="bar-wrap"><div class="bar" style="width:20px;background:#4a235a" title="night: 12%"></div><div class="bar" style="width:23px;background:#1a5276" title="morning: 13%"></div><div class="bar" style="width:54px;background:#1e8449" title="noon: 30%"></div><div class="bar" style="width:39px;background:#b7770d" title="eve: 22%"></div><div class="bar" style="width:41px;background:#922b21" title="late: 23%"></div></div></td></tr>
+<tr>
+<td class="kol" style="color:#9c755f;border-left:3px solid #9c755f;padding-left:8px">J</td>
+<td style="font-size:0.7rem;color:#2ecc71">Early Buyer</td>
+<td style="text-align:left;font-size:0.78rem">21:00 (12%), 00:00 (10%), 12:00 (9%)</td>
+<td>21%</td>
+<td>3%</td>
+<td>22%</td>
+<td>22%</td>
+<td class="hl">32%</td>
+<td><div class="bar-wrap"><div class="bar" style="width:38px;background:#4a235a" title="night: 21%"></div><div class="bar" style="width:5px;background:#1a5276" title="morning: 3%"></div><div class="bar" style="width:40px;background:#1e8449" title="noon: 22%"></div><div class="bar" style="width:39px;background:#b7770d" title="eve: 22%"></div><div class="bar" style="width:57px;background:#922b21" title="late: 32%"></div></div></td></tr>
+</tbody></table></div>
+<div class="section"><h2>4. Weekly Pattern</h2>
+<table><thead><tr><th class="left">KOL</th><th class="left">Type</th>
+<th>Mon</th>
+<th>Tue</th>
+<th>Wed</th>
+<th>Thu</th>
+<th>Fri</th>
+<th>Sat</th>
+<th>Sun</th>
+<th>Weekend%</th><th>Pattern</th></tr></thead><tbody>
+<tr>
+<td class="kol" style="color:#f28e2b;border-left:3px solid #f28e2b;padding-left:8px">B</td>
+<td style="font-size:0.7rem;color:#e74c3c">Ultra Sniper</td>
+<td class="hl" style="background:rgba(41,128,185,0.91)">18%</td>
+<td style="background:rgba(41,128,185,0.84)">17%</td>
+<td style="background:rgba(41,128,185,0.80)">16%</td>
+<td style="background:rgba(41,128,185,0.77)">15%</td>
+<td style="background:rgba(41,128,185,0.55)">11%</td>
+<td style="background:rgba(41,128,185,0.53)">11%</td>
+<td style="background:rgba(41,128,185,0.60)">12%</td>
+<td>23%</td>
+<td style="font-size:0.75rem;color:#8b949e">Balanced</td>
+</tr>
+<tr>
+<td class="kol" style="color:#76b7b2;border-left:3px solid #76b7b2;padding-left:8px">D</td>
+<td style="font-size:0.7rem;color:#e74c3c">Ultra Sniper</td>
+<td style="background:rgba(41,128,185,0.79)">16%</td>
+<td style="background:rgba(41,128,185,0.74)">15%</td>
+<td style="background:rgba(41,128,185,0.81)">16%</td>
+<td class="hl" style="background:rgba(41,128,185,0.93)">19%</td>
+<td style="background:rgba(41,128,185,0.79)">16%</td>
+<td style="background:rgba(41,128,185,0.51)">10%</td>
+<td style="background:rgba(41,128,185,0.43)">9%</td>
+<td style="color:#e74c3c;font-weight:bold">19%</td>
+<td style="font-size:0.75rem;color:#8b949e">Weekday-focused</td>
+</tr>
+<tr>
+<td class="kol" style="color:#e15759;border-left:3px solid #e15759;padding-left:8px">C</td>
+<td style="font-size:0.7rem;color:#e74c3c">Ultra Sniper</td>
+<td style="background:rgba(41,128,185,0.79)">16%</td>
+<td style="background:rgba(41,128,185,0.83)">17%</td>
+<td class="hl" style="background:rgba(41,128,185,0.87)">17%</td>
+<td style="background:rgba(41,128,185,0.80)">16%</td>
+<td style="background:rgba(41,128,185,0.75)">15%</td>
+<td style="background:rgba(41,128,185,0.54)">11%</td>
+<td style="background:rgba(41,128,185,0.41)">8%</td>
+<td style="color:#e74c3c;font-weight:bold">19%</td>
+<td style="font-size:0.75rem;color:#8b949e">Weekday-focused</td>
+</tr>
+<tr>
+<td class="kol" style="color:#ff9da7;border-left:3px solid #ff9da7;padding-left:8px">I</td>
+<td style="font-size:0.7rem;color:#e74c3c">Ultra Sniper</td>
+<td style="background:rgba(41,128,185,0.50)">10%</td>
+<td style="background:rgba(41,128,185,0.61)">12%</td>
+<td class="hl" style="background:rgba(41,128,185,1.18)">24%</td>
+<td style="background:rgba(41,128,185,0.92)">18%</td>
+<td style="background:rgba(41,128,185,0.78)">16%</td>
+<td style="background:rgba(41,128,185,0.59)">12%</td>
+<td style="background:rgba(41,128,185,0.42)">8%</td>
+<td>20%</td>
+<td style="font-size:0.75rem;color:#8b949e">Balanced</td>
+</tr>
+<tr>
+<td class="kol" style="color:#f4a261;border-left:3px solid #f4a261;padding-left:8px">N</td>
+<td style="font-size:0.7rem;color:#e74c3c">Ultra Sniper</td>
+<td style="background:rgba(41,128,185,0.82)">16%</td>
+<td class="hl" style="background:rgba(41,128,185,1.00)">20%</td>
+<td style="background:rgba(41,128,185,0.73)">15%</td>
+<td style="background:rgba(41,128,185,0.67)">13%</td>
+<td style="background:rgba(41,128,185,0.62)">12%</td>
+<td style="background:rgba(41,128,185,0.64)">13%</td>
+<td style="background:rgba(41,128,185,0.52)">10%</td>
+<td>23%</td>
+<td style="font-size:0.75rem;color:#8b949e">Balanced</td>
+</tr>
+<tr>
+<td class="kol" style="color:#a8dadc;border-left:3px solid #a8dadc;padding-left:8px">O</td>
+<td style="font-size:0.7rem;color:#e74c3c">Ultra Sniper</td>
+<td style="background:rgba(41,128,185,0.83)">17%</td>
+<td style="background:rgba(41,128,185,0.65)">13%</td>
+<td style="background:rgba(41,128,185,0.71)">14%</td>
+<td style="background:rgba(41,128,185,0.89)">18%</td>
+<td class="hl" style="background:rgba(41,128,185,1.03)">21%</td>
+<td style="background:rgba(41,128,185,0.53)">11%</td>
+<td style="background:rgba(41,128,185,0.37)">7%</td>
+<td style="color:#e74c3c;font-weight:bold">18%</td>
+<td style="font-size:0.75rem;color:#8b949e">Weekday-focused</td>
+</tr>
+<tr>
+<td class="kol" style="color:#59a14f;border-left:3px solid #59a14f;padding-left:8px">E</td>
+<td style="font-size:0.7rem;color:#e74c3c">Ultra Sniper</td>
+<td style="background:rgba(41,128,185,0.62)">12%</td>
+<td style="background:rgba(41,128,185,0.68)">14%</td>
+<td class="hl" style="background:rgba(41,128,185,0.98)">20%</td>
+<td style="background:rgba(41,128,185,0.86)">17%</td>
+<td style="background:rgba(41,128,185,0.59)">12%</td>
+<td style="background:rgba(41,128,185,0.60)">12%</td>
+<td style="background:rgba(41,128,185,0.66)">13%</td>
+<td>25%</td>
+<td style="font-size:0.75rem;color:#8b949e">Balanced</td>
+</tr>
+<tr>
+<td class="kol" style="color:#bab0ac;border-left:3px solid #bab0ac;padding-left:8px">K</td>
+<td style="font-size:0.7rem;color:#e74c3c">Ultra Sniper</td>
+<td style="background:rgba(41,128,185,0.70)">14%</td>
+<td style="background:rgba(41,128,185,0.77)">15%</td>
+<td class="hl" style="background:rgba(41,128,185,0.99)">20%</td>
+<td style="background:rgba(41,128,185,0.78)">16%</td>
+<td style="background:rgba(41,128,185,0.82)">16%</td>
+<td style="background:rgba(41,128,185,0.59)">12%</td>
+<td style="background:rgba(41,128,185,0.35)">7%</td>
+<td style="color:#e74c3c;font-weight:bold">19%</td>
+<td style="font-size:0.75rem;color:#8b949e">Weekday-focused</td>
+</tr>
+<tr>
+<td class="kol" style="color:#4e79a7;border-left:3px solid #4e79a7;padding-left:8px">A</td>
+<td style="font-size:0.7rem;color:#3498db">Launchpad SM</td>
+<td class="hl" style="background:rgba(41,128,185,0.80)">16%</td>
+<td style="background:rgba(41,128,185,0.67)">13%</td>
+<td style="background:rgba(41,128,185,0.76)">15%</td>
+<td style="background:rgba(41,128,185,0.79)">16%</td>
+<td style="background:rgba(41,128,185,0.72)">14%</td>
+<td style="background:rgba(41,128,185,0.63)">13%</td>
+<td style="background:rgba(41,128,185,0.62)">12%</td>
+<td>25%</td>
+<td style="font-size:0.75rem;color:#8b949e">Balanced</td>
+</tr>
+<tr>
+<td class="kol" style="color:#d37295;border-left:3px solid #d37295;padding-left:8px">L</td>
+<td style="font-size:0.7rem;color:#3498db">Launchpad SM</td>
+<td class="hl" style="background:rgba(41,128,185,0.90)">18%</td>
+<td style="background:rgba(41,128,185,0.57)">11%</td>
+<td style="background:rgba(41,128,185,0.59)">12%</td>
+<td style="background:rgba(41,128,185,0.65)">13%</td>
+<td style="background:rgba(41,128,185,0.78)">16%</td>
+<td style="background:rgba(41,128,185,0.72)">14%</td>
+<td style="background:rgba(41,128,185,0.78)">16%</td>
+<td style="color:#3fb950;font-weight:bold">30%</td>
+<td style="font-size:0.75rem;color:#8b949e">Weekend-active</td>
+</tr>
+<tr>
+<td class="kol" style="color:#b07aa1;border-left:3px solid #b07aa1;padding-left:8px">H</td>
+<td style="font-size:0.7rem;color:#3498db">Launchpad SM</td>
+<td style="background:rgba(41,128,185,0.78)">16%</td>
+<td style="background:rgba(41,128,185,0.50)">10%</td>
+<td style="background:rgba(41,128,185,0.98)">20%</td>
+<td class="hl" style="background:rgba(41,128,185,1.11)">22%</td>
+<td style="background:rgba(41,128,185,0.46)">9%</td>
+<td style="background:rgba(41,128,185,0.63)">13%</td>
+<td style="background:rgba(41,128,185,0.55)">11%</td>
+<td>23%</td>
+<td style="font-size:0.75rem;color:#8b949e">Balanced</td>
+</tr>
+<tr>
+<td class="kol" style="color:#edc948;border-left:3px solid #edc948;padding-left:8px">G</td>
+<td style="font-size:0.7rem;color:#3498db">Launchpad SM</td>
+<td style="background:rgba(41,128,185,0.77)">15%</td>
+<td style="background:rgba(41,128,185,0.84)">17%</td>
+<td class="hl" style="background:rgba(41,128,185,0.85)">17%</td>
+<td style="background:rgba(41,128,185,0.67)">13%</td>
+<td style="background:rgba(41,128,185,0.77)">15%</td>
+<td style="background:rgba(41,128,185,0.58)">12%</td>
+<td style="background:rgba(41,128,185,0.51)">10%</td>
+<td>22%</td>
+<td style="font-size:0.75rem;color:#8b949e">Balanced</td>
+</tr>
+<tr>
+<td class="kol" style="color:#a0cbe8;border-left:3px solid #a0cbe8;padding-left:8px">M</td>
+<td style="font-size:0.7rem;color:#3498db">Launchpad SM</td>
+<td style="background:rgba(41,128,185,0.74)">15%</td>
+<td style="background:rgba(41,128,185,0.63)">13%</td>
+<td style="background:rgba(41,128,185,0.70)">14%</td>
+<td style="background:rgba(41,128,185,0.73)">15%</td>
+<td style="background:rgba(41,128,185,0.76)">15%</td>
+<td style="background:rgba(41,128,185,0.65)">13%</td>
+<td class="hl" style="background:rgba(41,128,185,0.80)">16%</td>
+<td style="color:#3fb950;font-weight:bold">29%</td>
+<td style="font-size:0.75rem;color:#8b949e">Weekend-active</td>
+</tr>
+<tr>
+<td class="kol" style="color:#9c755f;border-left:3px solid #9c755f;padding-left:8px">J</td>
+<td style="font-size:0.7rem;color:#2ecc71">Early Buyer</td>
+<td style="background:rgba(41,128,185,0.69)">14%</td>
+<td style="background:rgba(41,128,185,0.77)">15%</td>
+<td style="background:rgba(41,128,185,1.08)">22%</td>
+<td class="hl" style="background:rgba(41,128,185,1.35)">27%</td>
+<td style="background:rgba(41,128,185,0.50)">10%</td>
+<td style="background:rgba(41,128,185,0.50)">10%</td>
+<td style="background:rgba(41,128,185,0.11)">2%</td>
+<td style="color:#e74c3c;font-weight:bold">12%</td>
+<td style="font-size:0.75rem;color:#8b949e">Weekday-focused</td>
+</tr>
+</tbody></table>
+<p class="note">Bold red = peak day. L and M most weekend-active; B, C, D, J drop sharply on weekends.</p></div>
+</body></html>

@@ -1,0 +1,116 @@
+-- no_kol_tokens
+-- Purpose: Tokens from target devs that had NO KOL buy within the first 120 seconds.
+--          These are the "dead trades" — what happens when our dev-snipe misses.
+--          Moralis will fetch actual price movement to compute dump rate.
+-- Output:  One row per token. Feed into tools/fetch_prices_moralis.py --mode dump
+
+WITH kol_wallets AS (
+    SELECT wallet, name FROM (VALUES
+        (0xbf004bff64725914ee36d03b87d6965b0ced4903, 'A'),
+        (0xfe631cd3c9f7e879f936515265302677805f87b9, 'B'),
+        (0x7a2363a401b2340c7941dd2eeff0196a5078d2e6, 'C'),
+        (0x2ce9d43d1cba6ae31d7f07bfe0098dfa2d833373, 'D'),
+        (0x085111103c78e708199e1779789eefe9529d5d3a, 'E'),
+        (0x176e6378b7c9010f0456bee76ce3039d36dc37c8, 'F'),
+        (0x7e8fb0392542812476d9f2d0d71c01d1fa0776c5, 'G'),
+        (0xa7d4ffc4eca3c71af150ce302560a9d04a1d2b9f, 'H'),
+        (0x077b9981bc8a2ca417cea41861111da63266988b, 'I'),
+        (0x8d5624fa29526c879a1ca7560961e4c5a08089ae, 'J'),
+        (0xa05ec35f7d1eba823cff2ed26aeaed419683742f, 'K'),
+        (0x0cfba30f815e6209bb60480236dad04e00e5c7c9, 'L'),
+        (0xc2c6acd377458010713e733e1b21dd6f670d091c, 'M'),
+        (0x76a280376c5332abbbae1786a73c70116906e757, 'N'),
+        (0x38e47fece3ea323e864c65410f6458c820eaa897, 'O')
+    ) AS t(wallet, name)
+),
+
+target_devs AS (
+    SELECT wallet, name FROM (VALUES
+        (0xc694bc91de4b6397abfbabc9d1293c4ffc2f2863, '14'),
+        (0xe881f671b1ede86d4a8e3315ce13b77257ec7525, '17'),
+        (0x6a9a2d39e2882126363d3cfa35945dfd18e55edc, '98'),
+        (0x47ae16b879bafb7dd0b91f29e4e8c337fc5d2678,  '6'),
+        (0x815f173371323a3f8ea9bf15059e91c9577ef7a7, '23'),
+        (0x3acaf3edb63000b615bee89ffb0effa997bcced8, '13'),
+        (0x78667855f74bbe1e64718a97f33a824fab79ff09, '37'),
+        (0x3a87c19862d53c23b55556cbf65b539dac44db4a, '69'),
+        (0xd41feaa24dede516a501862cf1f376defb811772, '38'),
+        (0xd8fe5585797bd20f10c77a1dba203184d3f2ccfb, '44'),
+        (0x7eaf232fff53499fd3ead3c93924671b149e4837, '48')
+    ) AS t(wallet, name)
+),
+
+dev_creates AS (
+    SELECT
+        c.token                     AS token_address,
+        d.name                      AS dev_name,
+        c.creator                   AS dev_wallet,
+        c.evt_block_time            AS create_time,
+        c.evt_block_number          AS create_block
+    FROM four_meme_bnb.tokenmanager2_evt_tokencreate c
+    JOIN target_devs d ON c.creator = d.wallet
+    WHERE c.evt_block_time >= NOW() - INTERVAL '30' DAY
+),
+
+-- KOL buys within first 120 seconds of creation (any KOL)
+kol_early AS (
+    SELECT DISTINCT
+        dc.token_address
+    FROM dev_creates dc
+    JOIN four_meme_bnb.tokenmanager2_evt_tokenpurchase p
+        ON dc.token_address = p.token
+    JOIN kol_wallets k
+        ON p.account = k.wallet
+    WHERE DATE_DIFF('second', dc.create_time, p.evt_block_time) BETWEEN 0 AND 120
+),
+
+-- First trade on each token (entry price reference)
+first_trade_raw AS (
+    SELECT
+        p.token                     AS token_address,
+        p.evt_block_time            AS first_trade_time,
+        p.evt_block_number          AS first_trade_block,
+        p.evt_tx_hash               AS first_trade_tx_hash,
+        ROW_NUMBER() OVER (
+            PARTITION BY p.token
+            ORDER BY p.evt_block_time, p.evt_tx_hash
+        )                           AS rn
+    FROM four_meme_bnb.tokenmanager2_evt_tokenpurchase p
+    WHERE p.evt_block_time >= NOW() - INTERVAL '30' DAY
+),
+
+first_trade AS (
+    SELECT * FROM first_trade_raw WHERE rn = 1
+),
+
+-- Did the token get ANY trade at all in first 120s?
+had_any_trade AS (
+    SELECT DISTINCT
+        dc.token_address,
+        1 AS traded
+    FROM dev_creates dc
+    JOIN four_meme_bnb.tokenmanager2_evt_tokenpurchase p
+        ON dc.token_address = p.token
+    WHERE DATE_DIFF('second', dc.create_time, p.evt_block_time) BETWEEN 0 AND 120
+)
+
+SELECT
+    CAST(dc.token_address AS VARCHAR)               AS token_address,
+    dc.dev_name,
+    dc.create_time,
+    dc.create_block,
+    -- 0 if no trade at all in first 120s (dead token from birth)
+    COALESCE(hat.traded, 0)                         AS had_any_trade_120s,
+    -- First trade info for Moralis entry price fetch
+    CAST(ft.first_trade_tx_hash AS VARCHAR)         AS first_trade_tx_hash,
+    ft.first_trade_block,
+    -- Moralis will scan from first_trade_block to first_trade_block+40 (~120s at 3s/block)
+    -- to find the worst price drop in the no-KOL window
+    (dc.create_block + 40)                          AS dump_scan_to_block
+FROM dev_creates dc
+-- Exclude tokens that had a KOL join in first 120s
+LEFT JOIN kol_early ke ON dc.token_address = ke.token_address
+LEFT JOIN had_any_trade hat ON dc.token_address = hat.token_address
+LEFT JOIN first_trade ft ON dc.token_address = ft.token_address
+WHERE ke.token_address IS NULL   -- no KOL in first 120s = our "dead trade" universe
+ORDER BY dc.create_time DESC

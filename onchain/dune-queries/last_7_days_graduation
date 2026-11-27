@@ -1,0 +1,95 @@
+WITH kol_wallets AS (
+    SELECT wallet, name FROM (VALUES
+        (0xbf004bff64725914ee36d03b87d6965b0ced4903, 'A'),
+        (0xfe631cd3c9f7e879f936515265302677805f87b9, 'B'),
+        (0x7a2363a401b2340c7941dd2eeff0196a5078d2e6, 'C'),
+        (0x2ce9d43d1cba6ae31d7f07bfe0098dfa2d833373, 'D'),
+        (0x085111103c78e708199e1779789eefe9529d5d3a, 'E'),
+        (0x176e6378b7c9010f0456bee76ce3039d36dc37c8, 'F'),
+        (0x7e8fb0392542812476d9f2d0d71c01d1fa0776c5, 'G'),
+        (0xa7d4ffc4eca3c71af150ce302560a9d04a1d2b9f, 'H'),
+        (0x077b9981bc8a2ca417cea41861111da63266988b, 'I'),
+        (0x8d5624fa29526c879a1ca7560961e4c5a08089ae, 'J'),
+        (0xa05ec35f7d1eba823cff2ed26aeaed419683742f, 'K'),
+        (0x0cfba30f815e6209bb60480236dad04e00e5c7c9, 'L'),
+        (0xc2c6acd377458010713e733e1b21dd6f670d091c, 'M'),
+        (0x76a280376c5332abbbae1786a73c70116906e757, 'N'),
+        (0x38e47fece3ea323e864c65410f6458c820eaa897, 'O')
+    ) AS t(wallet, name)
+),
+migrated_yesterday AS (
+    SELECT
+        la.base             AS token_address,
+        la.evt_block_time   AS migration_time,
+        tc.creator          AS deployer_address
+    FROM four_meme_bnb.tokenmanager2_evt_liquidityadded la
+    INNER JOIN four_meme_bnb.tokenmanager2_evt_tokencreate tc
+        ON la.base = tc.token
+    WHERE la.evt_block_time >= NOW() - INTERVAL '7' DAY
+),
+deployer_kol_history AS (
+    SELECT
+        tc.creator                                          AS deployer_address,
+        COUNT(DISTINCT tc.token)                            AS total_tokens,
+        COUNT(DISTINCT CASE
+            WHEN k.wallet IS NOT NULL THEN tp.token
+        END)                                                AS tokens_with_kol_buy,
+        COUNT(DISTINCT CASE
+            WHEN k.wallet IS NOT NULL THEN tp.account
+        END)                                                AS unique_kols_attracted,
+        ARRAY_AGG(DISTINCT k.name)
+            FILTER (WHERE k.name IS NOT NULL)               AS kol_names
+    FROM four_meme_bnb.tokenmanager2_evt_tokencreate tc
+    LEFT JOIN four_meme_bnb.tokenmanager2_evt_tokenpurchase tp
+        ON tc.token = tp.token
+       AND tp.evt_block_time >= NOW() - INTERVAL '90' DAY
+    LEFT JOIN kol_wallets k
+        ON tp.account = k.wallet
+    WHERE
+        tc.evt_block_time >= NOW() - INTERVAL '90' DAY
+        AND tc.evt_block_time < NOW() - INTERVAL '7' DAY
+    GROUP BY tc.creator
+    HAVING COUNT(DISTINCT CASE
+        WHEN k.wallet IS NOT NULL THEN tp.token
+    END) >= 1
+),
+early_kol_entries AS (
+    SELECT
+        tp.token                                            AS token_address,
+        COUNT(DISTINCT tp.account)                          AS kols_already_in,
+        ARRAY_AGG(DISTINCT k.name ORDER BY k.name)          AS kol_names_in,
+        MIN(tp.evt_block_time)                              AS first_kol_entry_time
+    FROM four_meme_bnb.tokenmanager2_evt_tokenpurchase tp
+    INNER JOIN kol_wallets k
+        ON tp.account = k.wallet
+    INNER JOIN migrated_yesterday m
+        ON tp.token = m.token_address
+    WHERE tp.evt_block_time >= NOW() - INTERVAL '7' DAY
+    GROUP BY tp.token
+)
+SELECT
+    CAST(m.token_address    AS VARCHAR)                     AS token_address,
+    m.migration_time,
+    CAST(m.deployer_address AS VARCHAR)                     AS deployer_address,
+    COALESCE(dh.total_tokens, 0)                            AS dev_total_tokens,
+    COALESCE(dh.tokens_with_kol_buy, 0)                     AS dev_kol_tokens_hist,
+    COALESCE(dh.unique_kols_attracted, 0)                   AS dev_unique_kols_hist,
+    dh.kol_names                                            AS dev_kol_names_hist,
+    ROUND(
+        100.0 * COALESCE(dh.tokens_with_kol_buy, 0)
+        / NULLIF(dh.total_tokens, 0)
+    , 1)                                                    AS dev_kol_hit_rate_pct,
+    COALESCE(ek.kols_already_in, 0)                         AS kols_already_in,
+    ek.kol_names_in                                         AS kols_in,
+    ek.first_kol_entry_time,
+    (
+        COALESCE(dh.unique_kols_attracted, 0) * 3
+      + COALESCE(dh.tokens_with_kol_buy, 0)  * 2
+      + COALESCE(ek.kols_already_in, 0)      * 5
+    )                                                       AS attractiveness_score
+FROM migrated_yesterday m
+LEFT JOIN deployer_kol_history dh
+    ON m.deployer_address = dh.deployer_address
+LEFT JOIN early_kol_entries ek
+    ON m.token_address = ek.token_address
+ORDER BY attractiveness_score DESC, m.migration_time DESC

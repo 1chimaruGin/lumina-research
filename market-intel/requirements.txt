@@ -1,0 +1,9 @@
+# market-intel dependencies
+pandas==2.2.3
+numpy==2.1.3
+pyarrow==18.1.0
+aiohttp==3.11.11
+websockets==14.1
+
+# optional: only needed for `vss live-ccxt` (non-Binance exchanges)
+ccxt>=4.4.57

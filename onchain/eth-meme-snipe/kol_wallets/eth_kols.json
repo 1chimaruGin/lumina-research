@@ -1,0 +1,29 @@
+{
+  "_doc": "Curated KOL wallets for ETH meme research. EVM addresses are chain-agnostic, so wallets observed on BSC may also trade on ETH from the same address. Verify each wallet's ETH activity before trusting (some KOLs trade ONLY on BSC). Source: ../kols.json (GOAT group). Updated 2026-04-30.",
+  "_status": "UNVERIFIED — no on-chain ETH activity check performed yet. TODO: scan etherscan for tx volume + recent activity per wallet.",
+
+  "priority": {
+    "A": "0xbf004bff64725914ee36d03b87d6965b0ced4903",
+    "C": "0x7a2363a401b2340c7941dd2eeff0196a5078d2e6",
+    "D": "0x2ce9d43d1cba6ae31d7f07bfe0098dfa2d833373",
+    "I": "0x077b9981bc8a2ca417cea41861111da63266988b"
+  },
+
+  "goat_group": {
+    "A": "0xbf004bff64725914ee36d03b87d6965b0ced4903",
+    "B": "0xfe631cd3c9f7e879f936515265302677805f87b9",
+    "C": "0x7a2363a401b2340c7941dd2eeff0196a5078d2e6",
+    "D": "0x2ce9d43d1cba6ae31d7f07bfe0098dfa2d833373",
+    "E": "0x085111103c78e708199e1779789eefe9529d5d3a",
+    "F": "0x176e6378b7c9010f0456bee76ce3039d36dc37c8",
+    "G": "0x7e8fb0392542812476d9f2d0d71c01d1fa0776c5",
+    "H": "0xa7d4ffc4eca3c71af150ce302560a9d04a1d2b9f",
+    "I": "0x077b9981bc8a2ca417cea41861111da63266988b",
+    "J": "0x8d5624fa29526c879a1ca7560961e4c5a08089ae",
+    "K": "0xa05ec35f7d1eba823cff2ed26aeaed419683742f",
+    "L": "0x0cfba30f815e6209bb60480236dad04e00e5c7c9",
+    "M": "0xc2c6acd377458010713e733e1b21dd6f670d091c",
+    "N": "0x76a280376c5332abbbae1786a73c70116906e757",
+    "O": "0x38e47fece3ea323e864c65410f6458c820eaa897"
+  }
+}

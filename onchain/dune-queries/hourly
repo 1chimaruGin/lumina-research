@@ -1,0 +1,44 @@
+WITH kol_wallets AS (
+    SELECT wallet, name FROM (VALUES
+        (0xbf004bff64725914ee36d03b87d6965b0ced4903, 'A'),
+        (0xfe631cd3c9f7e879f936515265302677805f87b9, 'B'),
+        (0x7a2363a401b2340c7941dd2eeff0196a5078d2e6, 'C'),
+        (0x2ce9d43d1cba6ae31d7f07bfe0098dfa2d833373, 'D'),
+        (0x085111103c78e708199e1779789eefe9529d5d3a, 'E'),
+        (0x176e6378b7c9010f0456bee76ce3039d36dc37c8, 'F'),
+        (0x7e8fb0392542812476d9f2d0d71c01d1fa0776c5, 'G'),
+        (0xa7d4ffc4eca3c71af150ce302560a9d04a1d2b9f, 'H'),
+        (0x077b9981bc8a2ca417cea41861111da63266988b, 'I'),
+        (0x8d5624fa29526c879a1ca7560961e4c5a08089ae, 'J'),
+        (0xa05ec35f7d1eba823cff2ed26aeaed419683742f, 'K'),
+        (0x0cfba30f815e6209bb60480236dad04e00e5c7c9, 'L'),
+        (0xc2c6acd377458010713e733e1b21dd6f670d091c, 'M'),
+        (0x76a280376c5332abbbae1786a73c70116906e757, 'N'),
+        (0x38e47fece3ea323e864c65410f6458c820eaa897, 'O')
+    ) AS t(wallet, name)
+),
+
+kol_buys AS (
+    SELECT
+        k.name                                      AS kol,
+        HOUR(tp.evt_block_time)                     AS hour_utc,
+        -- convert UTC to JST (UTC+9)
+        MOD(HOUR(tp.evt_block_time) + 9, 24)        AS hour_jst,
+        DATE_TRUNC('day', tp.evt_block_time)        AS buy_date,
+        tp.token
+    FROM four_meme_bnb.tokenmanager2_evt_tokenpurchase tp
+    INNER JOIN kol_wallets k
+        ON tp.account = k.wallet
+    WHERE tp.evt_block_time >= NOW() - INTERVAL '90' DAY
+)
+
+SELECT
+    kol,
+    hour_jst,
+    COUNT(*)                                        AS total_buys,
+    COUNT(DISTINCT token)                           AS unique_tokens,
+    COUNT(DISTINCT buy_date)                        AS active_days,
+    ROUND(1.0 * COUNT(*) / COUNT(DISTINCT buy_date), 1) AS avg_buys_per_active_day
+FROM kol_buys
+GROUP BY kol, hour_jst
+ORDER BY kol, hour_jst

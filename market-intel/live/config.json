@@ -1,0 +1,6 @@
+{
+  "cutoff": 0.8,
+  "cutoff_note": "set by user 2026-09-18: score >= 0.80",
+  "hit_gain": 0.05,
+  "miss_worst_pre": -0.05
+}

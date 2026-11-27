@@ -1,0 +1,19 @@
+# market-intel: track code, docs and small configs; never data, stores, caches, venvs, secrets
+.venv/
+data/
+out/
+live/logs/
+live/live.db
+live/live.db-*
+live/models/*.joblib
+live/models/*/
+.backup/
+__pycache__/
+*.pyc
+*.npz
+*.parquet
+*.csv
+*.log
+*.pid
+.env
+.venv-dl/

@@ -1,0 +1,12 @@
+{
+  "n_total_scored": 1084913,
+  "auc_winners_vs_rug": 0.5032,
+  "auc_migrated": 0.4705,
+  "auc_5x_vs_rug": 0.4869,
+  "top_1pct_migration_pct": 1.8066,
+  "random_1pct_migration_pct": 0.765,
+  "top_1pct_5x_pct": 2.4611,
+  "random_1pct_5x_pct": 1.1061,
+  "lift_migration": 2.36,
+  "lift_5x": 2.23
+}

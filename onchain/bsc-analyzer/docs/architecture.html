@@ -1,0 +1,1619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lumina KOL Monitor — Architecture & Implementation Spec</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --bg-card: #12121a;
+    --bg-card-alt: #16162200;
+    --border: #1e1e2e;
+    --border-accent: #2a2a3e;
+    --text: #c8c8d4;
+    --text-dim: #6e6e82;
+    --text-bright: #e8e8f0;
+    --accent-green: #00e87b;
+    --accent-green-dim: #00e87b33;
+    --accent-blue: #4ea8ff;
+    --accent-blue-dim: #4ea8ff22;
+    --accent-orange: #ff9f43;
+    --accent-orange-dim: #ff9f4322;
+    --accent-red: #ff5555;
+    --accent-red-dim: #ff555522;
+    --accent-purple: #b484ff;
+    --accent-purple-dim: #b484ff22;
+    --accent-yellow: #f0db4f;
+    --accent-yellow-dim: #f0db4f22;
+    --mono: 'JetBrains Mono', monospace;
+    --sans: 'DM Sans', sans-serif;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 15px;
+    line-height: 1.7;
+    padding: 0;
+  }
+
+  /* ── Sticky sidebar nav ── */
+  .layout {
+    display: flex;
+    max-width: 1440px;
+    margin: 0 auto;
+  }
+
+  .sidebar {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    width: 280px;
+    min-width: 280px;
+    padding: 32px 20px;
+    border-right: 1px solid var(--border);
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-accent) transparent;
+  }
+
+  .sidebar-title {
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--accent-green);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .sidebar-subtitle {
+    font-size: 11px;
+    color: var(--text-dim);
+    margin-bottom: 28px;
+    font-family: var(--mono);
+  }
+
+  .nav-section-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--text-dim);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-top: 20px;
+    margin-bottom: 8px;
+  }
+
+  .sidebar a {
+    display: block;
+    color: var(--text-dim);
+    text-decoration: none;
+    font-size: 13px;
+    padding: 4px 10px;
+    border-radius: 4px;
+    transition: all 0.15s;
+    border-left: 2px solid transparent;
+  }
+
+  .sidebar a:hover {
+    color: var(--text-bright);
+    background: var(--accent-blue-dim);
+    border-left-color: var(--accent-blue);
+  }
+
+  .main {
+    flex: 1;
+    min-width: 0;
+    padding: 40px 56px 120px;
+  }
+
+  /* ── Typography ── */
+  h1 {
+    font-family: var(--mono);
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--text-bright);
+    margin-bottom: 8px;
+    letter-spacing: -0.5px;
+  }
+
+  h1 .accent { color: var(--accent-green); }
+
+  .doc-meta {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--text-dim);
+    margin-bottom: 40px;
+  }
+
+  h2 {
+    font-family: var(--mono);
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--accent-green);
+    margin-top: 64px;
+    margin-bottom: 20px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+    letter-spacing: -0.3px;
+  }
+
+  h2 .num {
+    color: var(--text-dim);
+    font-weight: 400;
+  }
+
+  h3 {
+    font-family: var(--mono);
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--accent-blue);
+    margin-top: 40px;
+    margin-bottom: 14px;
+  }
+
+  h4 {
+    font-family: var(--mono);
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--accent-orange);
+    margin-top: 28px;
+    margin-bottom: 10px;
+  }
+
+  p { margin-bottom: 14px; }
+
+  strong { color: var(--text-bright); font-weight: 600; }
+
+  code {
+    font-family: var(--mono);
+    font-size: 13px;
+    background: #1a1a28;
+    padding: 2px 7px;
+    border-radius: 4px;
+    color: var(--accent-green);
+    border: 1px solid var(--border);
+  }
+
+  pre {
+    background: #0e0e18;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 20px 24px;
+    overflow-x: auto;
+    margin: 16px 0 20px;
+    font-family: var(--mono);
+    font-size: 12.5px;
+    line-height: 1.6;
+    color: var(--text);
+  }
+
+  pre code {
+    background: none;
+    padding: 0;
+    border: none;
+    color: inherit;
+  }
+
+  .comment { color: var(--text-dim); }
+  .keyword { color: var(--accent-purple); }
+  .string { color: var(--accent-green); }
+  .type { color: var(--accent-orange); }
+  .label { color: var(--accent-blue); }
+
+  /* ── Tables ── */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0 24px;
+    font-size: 13px;
+  }
+
+  thead th {
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    padding: 10px 14px;
+    text-align: left;
+    border-bottom: 2px solid var(--border-accent);
+    background: var(--bg-card);
+  }
+
+  tbody td {
+    padding: 9px 14px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+
+  tbody tr:hover { background: var(--accent-blue-dim); }
+
+  td code {
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
+  .col-narrow { width: 180px; }
+  .col-type { width: 80px; }
+
+  /* ── Callout boxes ── */
+  .callout {
+    border-left: 3px solid;
+    padding: 16px 20px;
+    margin: 20px 0;
+    border-radius: 0 6px 6px 0;
+    font-size: 13.5px;
+  }
+
+  .callout-green {
+    border-color: var(--accent-green);
+    background: var(--accent-green-dim);
+  }
+
+  .callout-blue {
+    border-color: var(--accent-blue);
+    background: var(--accent-blue-dim);
+  }
+
+  .callout-orange {
+    border-color: var(--accent-orange);
+    background: var(--accent-orange-dim);
+  }
+
+  .callout-red {
+    border-color: var(--accent-red);
+    background: var(--accent-red-dim);
+  }
+
+  .callout-purple {
+    border-color: var(--accent-purple);
+    background: var(--accent-purple-dim);
+  }
+
+  .callout-title {
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 6px;
+  }
+
+  .callout-green .callout-title { color: var(--accent-green); }
+  .callout-blue .callout-title { color: var(--accent-blue); }
+  .callout-orange .callout-title { color: var(--accent-orange); }
+  .callout-red .callout-title { color: var(--accent-red); }
+  .callout-purple .callout-title { color: var(--accent-purple); }
+
+  /* ── Diagram blocks ── */
+  .diagram {
+    background: #0e0e18;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 24px;
+    margin: 20px 0;
+    font-family: var(--mono);
+    font-size: 12px;
+    line-height: 1.5;
+    overflow-x: auto;
+    white-space: pre;
+    color: var(--text-dim);
+  }
+
+  .diagram .highlight { color: var(--accent-green); font-weight: 600; }
+  .diagram .signal { color: var(--accent-orange); font-weight: 600; }
+  .diagram .dim { color: #3a3a50; }
+  .diagram .blue { color: var(--accent-blue); }
+  .diagram .red { color: var(--accent-red); }
+  .diagram .purple { color: var(--accent-purple); }
+
+  /* ── Tags / badges ── */
+  .badge {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 3px;
+    letter-spacing: 0.5px;
+    vertical-align: middle;
+  }
+
+  .badge-green { background: var(--accent-green-dim); color: var(--accent-green); border: 1px solid var(--accent-green); }
+  .badge-blue { background: var(--accent-blue-dim); color: var(--accent-blue); border: 1px solid var(--accent-blue); }
+  .badge-orange { background: var(--accent-orange-dim); color: var(--accent-orange); border: 1px solid var(--accent-orange); }
+  .badge-red { background: var(--accent-red-dim); color: var(--accent-red); border: 1px solid var(--accent-red); }
+  .badge-purple { background: var(--accent-purple-dim); color: var(--accent-purple); border: 1px solid var(--accent-purple); }
+
+  /* ── Separator ── */
+  hr {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 48px 0;
+  }
+
+  /* ── Lists ── */
+  ul, ol {
+    margin: 8px 0 16px 24px;
+  }
+  li { margin-bottom: 6px; }
+  li code { font-size: 12px; }
+
+  /* ── Responsive ── */
+  @media (max-width: 900px) {
+    .sidebar { display: none; }
+    .main { padding: 24px 20px 80px; }
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+
+<!-- ── SIDEBAR NAV ── -->
+<nav class="sidebar">
+  <div class="sidebar-title">LUMINA</div>
+  <div class="sidebar-subtitle">KOL Copy-Trade Monitor v1</div>
+
+  <div class="nav-section-label">Architecture</div>
+  <a href="#overview">System Overview</a>
+  <a href="#design-principles">Design Principles</a>
+  <a href="#data-flow">Data Flow Diagram</a>
+  <a href="#file-structure">File Structure</a>
+
+  <div class="nav-section-label">Modules</div>
+  <a href="#mod-config">config.py</a>
+  <a href="#mod-wss">wss_listener.py</a>
+  <a href="#mod-detector">detector.py</a>
+  <a href="#mod-gmgn">gmgn_client.py</a>
+  <a href="#mod-enricher">enricher.py</a>
+  <a href="#mod-features">features.py</a>
+  <a href="#mod-tracker">tracker.py</a>
+  <a href="#mod-logger">logger.py</a>
+  <a href="#mod-alerter">alerter.py</a>
+  <a href="#mod-main">main.py</a>
+
+  <div class="nav-section-label">Data</div>
+  <a href="#schema">CSV Column Schema</a>
+  <a href="#data-structures">Internal Data Structures</a>
+
+  <div class="nav-section-label">API Reference</div>
+  <a href="#gmgn-endpoints">GMGN Endpoint Map</a>
+  <a href="#gmgn-auth">GMGN Auth Mechanics</a>
+  <a href="#gmgn-budget">GMGN Call Budget</a>
+  <a href="#qn-calls">QuickNode RPC Calls</a>
+
+  <div class="nav-section-label">Operations</div>
+  <a href="#rate-limits">Rate Limit Strategy</a>
+  <a href="#error-handling">Error Handling</a>
+  <a href="#kill-switches">Kill Switches</a>
+  <a href="#monitoring">Health Monitoring</a>
+  <a href="#future">Future: ClickHouse + XGBoost</a>
+</nav>
+
+<!-- ── MAIN CONTENT ── -->
+<main class="main">
+
+<h1>Lumina KOL Monitor <span class="accent">Architecture Spec</span></h1>
+<div class="doc-meta">BSC / Four.meme &nbsp;·&nbsp; Python asyncio &nbsp;·&nbsp; QuickNode WSS + GMGN API &nbsp;·&nbsp; April 2026</div>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<h2 id="overview"><span class="num">1.</span> System Overview</h2>
+
+<p>Monitor 11 GOAT-group KOL wallets on BSC in real-time. When <strong>KOL₂ buys a token that KOL₁ already holds</strong>, that is our entry signal. Enrich the signal with token security, deployer history, wallet composition, and KOL stats. Log every signal as a feature row for ML training. Alert via Telegram.</p>
+
+<div class="callout callout-green">
+  <div class="callout-title">Core Design Decision</div>
+  <strong>QuickNode WSS = eyes</strong> — detects KOL swap events within 1–2 blocks (~3–6s on BSC). Cheap, unlimited, fast.<br>
+  <strong>GMGN API = brain</strong> — enriches only on confirmed KOL₂ signals. Rich data, rate-limited, expensive. We call GMGN ≤5 times per signal, never for detection polling.
+</div>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<h2 id="design-principles"><span class="num">2.</span> Design Principles</h2>
+
+<ul>
+  <li><strong>GMGN is precious.</strong> Every GMGN call must have a reason. Cache aggressively. Degrade gracefully when calls fail. Never poll GMGN for wallet monitoring — that's QuickNode's job.</li>
+  <li><strong>Single process, asyncio.</strong> No multiprocessing, no threads. One event loop. WebSocket listener, enricher, tracker, alerter all run as concurrent async tasks.</li>
+  <li><strong>Append-only CSV first.</strong> Get data flowing before optimizing into ClickHouse. CSV is human-readable, debug-friendly, git-diffable.</li>
+  <li><strong>Kill switches are hard stops.</strong> Honeypot, can_not_sell, >10% sell tax → drop signal immediately, never enrich further, never alert.</li>
+  <li><strong>NaN over crash.</strong> If a non-critical GMGN call fails (wallet_stats, wallet_token_balance), proceed with null/NaN for those features. Only token/info and token/security are hard requirements.</li>
+  <li><strong>Idempotent detection.</strong> Dedup by tx_hash+log_index. Safe to replay blocks on reconnect without generating false signals.</li>
+</ul>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<h2 id="data-flow"><span class="num">3.</span> Data Flow</h2>
+
+<div class="diagram"><span class="dim">┌──────────────────────────────────────────────────────────────────────────┐</span>
+<span class="dim">│</span>                        <span class="highlight">MAIN PROCESS (asyncio event loop)</span>                  <span class="dim">│</span>
+<span class="dim">│</span>                                                                          <span class="dim">│</span>
+<span class="dim">│</span>  <span class="blue">QuickNode WSS</span>                                                          <span class="dim">│</span>
+<span class="dim">│</span>  ┌──────────────┐   eth_subscribe("newHeads")                             <span class="dim">│</span>
+<span class="dim">│</span>  │  BSC Node     │──── new block every ~3s ────┐                           <span class="dim">│</span>
+<span class="dim">│</span>  └──────────────┘                              │                           <span class="dim">│</span>
+<span class="dim">│</span>                                                ▼                           <span class="dim">│</span>
+<span class="dim">│</span>                                     <span class="blue">wss_listener.py</span>                       <span class="dim">│</span>
+<span class="dim">│</span>                                     ┌──────────────────┐                   <span class="dim">│</span>
+<span class="dim">│</span>                                     │ On each new block:│                   <span class="dim">│</span>
+<span class="dim">│</span>                                     │ eth_getLogs ×2    │                   <span class="dim">│</span>
+<span class="dim">│</span>                                     │ (buys + sells)    │                   <span class="dim">│</span>
+<span class="dim">│</span>                                     └────────┬─────────┘                   <span class="dim">│</span>
+<span class="dim">│</span>                                              │ RawKOLEvent                   <span class="dim">│</span>
+<span class="dim">│</span>                                              ▼                              <span class="dim">│</span>
+<span class="dim">│</span>                                     <span class="blue">detector.py</span>                           <span class="dim">│</span>
+<span class="dim">│</span>                                     ┌──────────────────┐                   <span class="dim">│</span>
+<span class="dim">│</span>                                     │ Classify buy/sell │                   <span class="dim">│</span>
+<span class="dim">│</span>                                     │ Manage watchlist  │                   <span class="dim">│</span>
+<span class="dim">│</span>                                     │ Detect KOL₂ match │                   <span class="dim">│</span>
+<span class="dim">│</span>                                     │ Estimate USD (RPC)│                   <span class="dim">│</span>
+<span class="dim">│</span>                                     └────────┬─────────┘                   <span class="dim">│</span>
+<span class="dim">│</span>                                              │                              <span class="dim">│</span>
+<span class="dim">│</span>                              <span class="signal">KOL₂ DETECTED = ENTRY SIGNAL</span>                  <span class="dim">│</span>
+<span class="dim">│</span>                                              │                              <span class="dim">│</span>
+<span class="dim">│</span>                                              ▼                              <span class="dim">│</span>
+<span class="dim">│</span>                                     ┌──────────────────┐                   <span class="dim">│</span>
+<span class="dim">│</span>                                     │ enricher_queue    │                   <span class="dim">│</span>
+<span class="dim">│</span>                                     │ (asyncio.Queue)   │                   <span class="dim">│</span>
+<span class="dim">│</span>                                     └────────┬─────────┘                   <span class="dim">│</span>
+<span class="dim">│</span>                                              │                              <span class="dim">│</span>
+<span class="dim">│</span>                                              ▼                              <span class="dim">│</span>
+<span class="dim">│</span>                                     <span class="purple">enricher.py</span>                           <span class="dim">│</span>
+<span class="dim">│</span>                                     ┌──────────────────┐                   <span class="dim">│</span>
+<span class="dim">│</span>                                     │ GMGN token/info   │ ─┐               <span class="dim">│</span>
+<span class="dim">│</span>                                     │ GMGN token/sec    │  │ parallel      <span class="dim">│</span>
+<span class="dim">│</span>                                     │ GMGN wallet_stats │ ─┘               <span class="dim">│</span>
+<span class="dim">│</span>                                     │ Kill switch check │                   <span class="dim">│</span>
+<span class="dim">│</span>                                     └────────┬─────────┘                   <span class="dim">│</span>
+<span class="dim">│</span>                                              │ EnrichedSignal                <span class="dim">│</span>
+<span class="dim">│</span>                               ┌───────────────┼───────────────┐            <span class="dim">│</span>
+<span class="dim">│</span>                               ▼               ▼               ▼            <span class="dim">│</span>
+<span class="dim">│</span>                        <span class="highlight">logger.py</span>       <span class="signal">alerter.py</span>      <span class="blue">tracker.py</span>       <span class="dim">│</span>
+<span class="dim">│</span>                        CSV append       Telegram msg     Peak/low poll     <span class="dim">│</span>
+<span class="dim">│</span>                                                         (GMGN kline)      <span class="dim">│</span>
+<span class="dim">│</span>                                                         for 1 hour        <span class="dim">│</span>
+<span class="dim">│</span>                                                              │            <span class="dim">│</span>
+<span class="dim">│</span>                                                              ▼            <span class="dim">│</span>
+<span class="dim">│</span>                                                         CSV update        <span class="dim">│</span>
+<span class="dim">│</span>                                                         (peak/low cols)   <span class="dim">│</span>
+<span class="dim">└──────────────────────────────────────────────────────────────────────────┘</span></div>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<h2 id="file-structure"><span class="num">4.</span> File Structure</h2>
+
+<pre><code>lumina-kol-monitor/
+├── .env                    <span class="comment"># QuickNode + GMGN keys</span>
+├── kol.json                <span class="comment"># 11 GOAT wallet definitions</span>
+├── config.py               <span class="comment"># Load .env, all constants, KOL registry</span>
+├── wss_listener.py         <span class="comment"># QuickNode WSS → RawKOLEvent</span>
+├── detector.py             <span class="comment"># Watchlist management, KOL₂ signal detection</span>
+├── gmgn_client.py          <span class="comment"># Rate-limited GMGN API client</span>
+├── enricher.py             <span class="comment"># Signal enrichment pipeline</span>
+├── features.py             <span class="comment"># Raw API → flat feature row builder</span>
+├── tracker.py              <span class="comment"># Post-entry peak/low price tracker</span>
+├── logger.py               <span class="comment"># CSV writer (append + update)</span>
+├── alerter.py              <span class="comment"># Telegram notifications</span>
+├── main.py                 <span class="comment"># Entrypoint — asyncio task orchestrator</span>
+├── models.py               <span class="comment"># All dataclass/TypedDict definitions</span>
+└── data/
+    └── forward_signals.csv <span class="comment"># Append-only signal log</span></code></pre>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<h2 id="mod-config"><span class="num">5.</span> Module: config.py</h2>
+
+<h3>Responsibilities</h3>
+<p>Load <code>.env</code> via <code>python-dotenv</code>. Define all tuneable constants. Build the KOL address registry from <code>kol.json</code>. Expose everything as module-level variables.</p>
+
+<h3>KOL Registry</h3>
+<p>Load <code>kol.json</code> at import time. Build two lookup structures:</p>
+<table>
+  <thead><tr><th>Variable</th><th>Type</th><th>Description</th></tr></thead>
+  <tbody>
+    <tr><td><code>KOL_BY_NAME</code></td><td><code>dict[str, KOLInfo]</code></td><td>Key = name ("A"), value = KOLInfo dataclass</td></tr>
+    <tr><td><code>KOL_BY_ADDR</code></td><td><code>dict[str, KOLInfo]</code></td><td>Key = <strong>lowercase</strong> address, value = KOLInfo. Used for O(1) lookup when filtering Transfer logs.</td></tr>
+    <tr><td><code>KOL_ADDR_SET</code></td><td><code>set[str]</code></td><td>Set of lowercase addresses. For fast membership test.</td></tr>
+    <tr><td><code>KOL_ADDR_TOPICS</code></td><td><code>list[str]</code></td><td>Addresses zero-padded to 32 bytes (for eth_getLogs topic filter). Format: <code>"0x000000000000000000000000" + addr[2:]</code></td></tr>
+  </tbody>
+</table>
+
+<h3>Constants Table</h3>
+<table>
+  <thead><tr><th class="col-narrow">Constant</th><th class="col-type">Value</th><th>Rationale</th></tr></thead>
+  <tbody>
+    <tr><td><code>WSS_RECONNECT_BASE_SEC</code></td><td>2</td><td>Exponential backoff base for WSS reconnection</td></tr>
+    <tr><td><code>WSS_RECONNECT_MAX_SEC</code></td><td>60</td><td>Cap on reconnection delay</td></tr>
+    <tr><td><code>WSS_PING_INTERVAL_SEC</code></td><td>20</td><td>WebSocket keep-alive ping interval</td></tr>
+    <tr><td><code>WATCHLIST_EXPIRY_SEC</code></td><td>14400</td><td>4 hours. If no KOL₂ arrives within this window, expire the KOL₁ entry. Your backtest shows valuable combos fire within minutes.</td></tr>
+    <tr><td><code>DEDUP_WINDOW_SEC</code></td><td>300</td><td>Ignore same KOL re-buying same token within 5 min (avoids double-counting multi-tx buys)</td></tr>
+    <tr><td><code>ENRICHMENT_TIMEOUT_SEC</code></td><td>15</td><td>Max wall time for all GMGN calls per signal before giving up</td></tr>
+    <tr><td><code>GMGN_RATE_PER_SEC</code></td><td>2.0</td><td>Token bucket refill rate. Conservative — adjust after testing actual limits.</td></tr>
+    <tr><td><code>GMGN_BURST</code></td><td>5</td><td>Token bucket capacity. Allows small burst when signal arrives.</td></tr>
+    <tr><td><code>TRACKER_POLL_SEC</code></td><td>60</td><td>How often to poll kline for peak/low tracking. One GMGN call per active token per minute.</td></tr>
+    <tr><td><code>TRACKER_DURATION_SEC</code></td><td>3600</td><td>Track for 1 hour after entry. Enough to capture graduation and early price action.</td></tr>
+    <tr><td><code>TRACKER_MAX_ACTIVE</code></td><td>10</td><td>Max concurrent tracked tokens. Prevents GMGN call explosion if many signals fire. Oldest gets evicted.</td></tr>
+    <tr><td><code>BNB_PRICE_REFRESH_SEC</code></td><td>60</td><td>How often to refresh cached BNB/USD price</td></tr>
+    <tr><td><code>BSC_BLOCK_TIME_SEC</code></td><td>3</td><td>Average BSC block time for time estimates</td></tr>
+    <tr><td><code>SELL_TAX_KILL_PCT</code></td><td>0.10</td><td>10% sell tax threshold — drop signal above this</td></tr>
+  </tbody>
+</table>
+
+<h3>Ignored Tokens Set</h3>
+<p>Pre-defined set of token addresses to never track (quote tokens, stables, wrapped native):</p>
+<table>
+  <thead><tr><th>Token</th><th>Address (lowercase)</th></tr></thead>
+  <tbody>
+    <tr><td>WBNB</td><td><code>0xbb4cdb9cbd36b01bd1cbaebf2de08d9173bc095c</code></td></tr>
+    <tr><td>USDT (BSC)</td><td><code>0x55d398326f99059ff775485246999027b3197955</code></td></tr>
+    <tr><td>USDC (BSC)</td><td><code>0x8ac76a51cc950d9822d68b83fe1ad97b32cd580d</code></td></tr>
+    <tr><td>BUSD</td><td><code>0xe9e7cea3dedca5984780bafc599bd69add087d56</code></td></tr>
+    <tr><td>BNB (zero addr)</td><td><code>0x0000000000000000000000000000000000000000</code></td></tr>
+  </tbody>
+</table>
+
+<h3>BNB Price Cache</h3>
+<p>A module-level mutable with a background refresh task. Initialized once at startup, then updated every <code>BNB_PRICE_REFRESH_SEC</code>.</p>
+<p>Source: QuickNode RPC call to read Chainlink BNB/USD price feed (<code>0x0567F2323251f0Aab15c8dFb1967E4e8A7D42aeE</code>), method <code>latestRoundData()</code>. Alternatively, a single GMGN <code>token/info</code> call on WBNB address (costs 1 GMGN call/min — acceptable if Chainlink read is tricky to implement first).</p>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<h2 id="mod-wss"><span class="num">6.</span> Module: wss_listener.py</h2>
+
+<h3>Responsibilities</h3>
+<p>Connect to QuickNode BSC WebSocket. Subscribe to new block headers. On each new block, fetch Transfer logs involving KOL addresses. Emit <code>RawKOLEvent</code> objects to detector.</p>
+
+<h3>Connection Lifecycle</h3>
+<ol>
+  <li>Connect to <code>QUICKNODE_WSS_URL</code> using <code>websockets</code> library</li>
+  <li>Send <code>eth_subscribe("newHeads")</code> — receive new block notifications</li>
+  <li>On each new block header, extract <code>block_number</code> and <code>timestamp</code></li>
+  <li>Call <code>eth_getLogs</code> twice via <strong>QuickNode HTTP RPC</strong> (not WSS — HTTP is better for request/response calls)</li>
+  <li>Parse results, filter, emit events</li>
+</ol>
+
+<div class="callout callout-blue">
+  <div class="callout-title">Why newHeads + getLogs, not log subscription?</div>
+  Subscribing to all Transfer logs on BSC via WSS would produce thousands of events per second — overwhelming. Instead, we subscribe only to new block headers (1 event per ~3s), then make targeted <code>eth_getLogs</code> calls filtered server-side to our 11 KOL addresses. This gives us 2 small HTTP calls per block with typically 0–2 matching events.
+</div>
+
+<h3>The Two getLogs Calls Per Block</h3>
+
+<h4>Call A: KOL Buys (Transfer TO a KOL address)</h4>
+<p>When a KOL <strong>buys</strong> a meme token, the token is transferred <strong>to</strong> them. We filter on <code>topic[2]</code> (the <code>to</code> parameter in the Transfer event).</p>
+<table>
+  <thead><tr><th>Parameter</th><th>Value</th></tr></thead>
+  <tbody>
+    <tr><td><code>fromBlock</code></td><td>hex(block_number)</td></tr>
+    <tr><td><code>toBlock</code></td><td>hex(block_number)</td></tr>
+    <tr><td><code>topics[0]</code></td><td><code>0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef</code><br>(Transfer event signature)</td></tr>
+    <tr><td><code>topics[1]</code></td><td><code>null</code> (any sender)</td></tr>
+    <tr><td><code>topics[2]</code></td><td><code>KOL_ADDR_TOPICS</code> (array of 11 zero-padded addresses)</td></tr>
+  </tbody>
+</table>
+
+<h4>Call B: KOL Sells (Transfer FROM a KOL address)</h4>
+<p>When a KOL <strong>sells</strong>, the token is transferred <strong>from</strong> them. Filter on <code>topic[1]</code>.</p>
+<table>
+  <thead><tr><th>Parameter</th><th>Value</th></tr></thead>
+  <tbody>
+    <tr><td><code>topics[0]</code></td><td>Same Transfer signature</td></tr>
+    <tr><td><code>topics[1]</code></td><td><code>KOL_ADDR_TOPICS</code> (array of 11 zero-padded addresses)</td></tr>
+    <tr><td><code>topics[2]</code></td><td><code>null</code> (any receiver)</td></tr>
+  </tbody>
+</table>
+
+<h3>Log Parsing</h3>
+<p>Each matching log contains:</p>
+<table>
+  <thead><tr><th>Field</th><th>Extraction</th></tr></thead>
+  <tbody>
+    <tr><td><code>token_address</code></td><td><code>log["address"]</code> — the ERC-20 contract that emitted Transfer</td></tr>
+    <tr><td><code>from_address</code></td><td><code>log["topics"][1]</code> — strip leading zeros to get 20-byte address</td></tr>
+    <tr><td><code>to_address</code></td><td><code>log["topics"][2]</code> — strip leading zeros</td></tr>
+    <tr><td><code>amount_raw</code></td><td><code>int(log["data"], 16)</code> — uint256 transfer amount</td></tr>
+    <tr><td><code>block_number</code></td><td><code>int(log["blockNumber"], 16)</code></td></tr>
+    <tr><td><code>tx_hash</code></td><td><code>log["transactionHash"]</code></td></tr>
+    <tr><td><code>log_index</code></td><td><code>int(log["logIndex"], 16)</code></td></tr>
+  </tbody>
+</table>
+
+<p><strong>Client-side filtering after parse:</strong></p>
+<ul>
+  <li>Drop if <code>token_address</code> ∈ <code>IGNORED_TOKENS</code></li>
+  <li>Determine <code>event_type</code>: if <code>to_address</code> ∈ <code>KOL_ADDR_SET</code> → "buy"; if <code>from_address</code> ∈ <code>KOL_ADDR_SET</code> → "sell"</li>
+  <li>Resolve <code>kol_name</code> from <code>KOL_BY_ADDR</code></li>
+</ul>
+
+<h3>Reconnection Logic</h3>
+<pre><code><span class="keyword">on disconnect or error:</span>
+  delay = WSS_RECONNECT_BASE_SEC
+  <span class="keyword">loop:</span>
+    attempt connect
+    <span class="keyword">if</span> success:
+      <span class="comment"># Catch up on missed blocks</span>
+      current_block = eth_blockNumber()  <span class="comment"># RPC call</span>
+      <span class="keyword">for</span> block <span class="keyword">in</span> range(last_processed_block + 1, current_block + 1):
+        fetch_and_process_logs(block)
+      <span class="comment"># Resume normal subscription</span>
+      <span class="keyword">break</span>
+    <span class="keyword">else:</span>
+      log.warning(f"WSS reconnect failed, retry in {delay}s")
+      sleep(delay)
+      delay = min(delay * 2, WSS_RECONNECT_MAX_SEC)</code></pre>
+
+<h3>State Maintained</h3>
+<table>
+  <thead><tr><th>Variable</th><th>Type</th><th>Purpose</th></tr></thead>
+  <tbody>
+    <tr><td><code>last_processed_block</code></td><td><code>int</code></td><td>For gap recovery on reconnect. Persisted in memory only (lost on restart — acceptable for forward collection).</td></tr>
+    <tr><td><code>block_ts_cache</code></td><td><code>dict[int, int]</code></td><td>LRU cache of block_number → unix timestamp. Populated from newHeads subscription. Max 1000 entries.</td></tr>
+    <tr><td><code>reconnect_count</code></td><td><code>int</code></td><td>For monitoring/alerting</td></tr>
+  </tbody>
+</table>
+
+<h3>Output</h3>
+<p>Puts <code>RawKOLEvent</code> objects into a shared <code>asyncio.Queue</code> consumed by detector.py.</p>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<h2 id="mod-detector"><span class="num">7.</span> Module: detector.py</h2>
+
+<h3>Responsibilities</h3>
+<p>Consume <code>RawKOLEvent</code> from the WSS listener queue. Classify events. Manage the in-memory watchlist. Detect KOL₂ entry signals. Estimate buy amounts in USD. Emit <code>EntrySignal</code> to the enricher queue.</p>
+
+<h3>Deduplication</h3>
+<p>Maintain <code>seen_events: set[tuple[str, int]]</code> keyed by <code>(tx_hash, log_index)</code>. Entries expire after <code>DEDUP_WINDOW_SEC</code>. Implemented as a dict with timestamp values, cleaned periodically.</p>
+<p>Also: per-token per-KOL dedup — if KOL "A" buys token X, ignore another buy from "A" on token X within <code>DEDUP_WINDOW_SEC</code>. This handles multi-swap-in-one-tx patterns.</p>
+
+<h3>USD Estimation from Paired WBNB Transfer</h3>
+<p>When a KOL buys a meme token, the same transaction contains a WBNB Transfer in the opposite direction (KOL sends WBNB to the pool). To get the USD value:</p>
+<ol>
+  <li>Call <code>eth_getTransactionReceipt(tx_hash)</code> via QuickNode RPC — returns all logs in the tx</li>
+  <li>Find the WBNB Transfer log where <code>from</code> = KOL address (they sent WBNB)</li>
+  <li><code>wbnb_amount = int(log.data, 16) / 1e18</code></li>
+  <li><code>buy_usd = wbnb_amount × bnb_price_usd</code> (from cached price)</li>
+</ol>
+
+<div class="callout callout-orange">
+  <div class="callout-title">RPC Cost</div>
+  This adds 1 RPC call per KOL buy event (<code>eth_getTransactionReceipt</code>). KOL buys are infrequent — estimated 5–20 per hour across all 11 wallets. Well within QuickNode Build plan limits.
+</div>
+
+<h3>Watchlist Structure</h3>
+<p>An in-memory dict keyed by lowercase token address:</p>
+<pre><code><span class="type">watchlist</span>: dict[str, <span class="type">WatchlistEntry</span>]
+
+<span class="type">WatchlistEntry</span>:
+  token_address:    str
+  kol_buys:         list[<span class="type">KOLBuyRecord</span>]   <span class="comment"># ordered by timestamp</span>
+  kol_sells:        list[<span class="type">KOLSellRecord</span>]  <span class="comment"># for tracking kol1_held_at_entry</span>
+  first_seen_ts:    int
+  last_updated_ts:  int
+  signal_emitted:   bool                <span class="comment"># True after KOL₂ signal sent</span>
+  tracking_active:  bool                <span class="comment"># True while peak/low tracker runs</span>
+
+<span class="type">KOLBuyRecord</span>:
+  kol_name:         str                 <span class="comment"># "A", "B", etc.</span>
+  kol_address:      str
+  block_number:     int
+  timestamp:        int                 <span class="comment"># from block header</span>
+  amount_raw:       int                 <span class="comment"># raw uint256 token amount</span>
+  buy_usd:          float               <span class="comment"># estimated from WBNB paired transfer</span>
+  tx_hash:          str</code></pre>
+
+<h3>Detection Algorithm</h3>
+<pre><code><span class="keyword">on</span> RawKOLEvent(type="buy"):
+
+  token = event.token_address.lower()
+
+  <span class="comment"># 1. Skip ignored tokens (WBNB, USDT, etc.)</span>
+  <span class="keyword">if</span> token <span class="keyword">in</span> IGNORED_TOKENS: <span class="keyword">return</span>
+
+  <span class="comment"># 2. Dedup: tx_hash + log_index already seen?</span>
+  <span class="keyword">if</span> (event.tx_hash, event.log_index) <span class="keyword">in</span> seen_events: <span class="keyword">return</span>
+  seen_events.add(...)
+
+  <span class="comment"># 3. Per-KOL dedup: same KOL bought same token within 5 min?</span>
+  <span class="keyword">if</span> watchlist[token].has_recent_buy(event.kol_name, DEDUP_WINDOW_SEC): <span class="keyword">return</span>
+
+  <span class="comment"># 4. Estimate USD value via tx receipt</span>
+  buy_usd = <span class="keyword">await</span> estimate_buy_usd(event.tx_hash, event.kol_address)
+
+  <span class="comment"># 5. Build record, add to watchlist</span>
+  record = KOLBuyRecord(...)
+  watchlist.setdefault(token, WatchlistEntry(...))
+  watchlist[token].kol_buys.append(record)
+
+  <span class="comment"># 6. Count unique KOLs</span>
+  unique_kols = {b.kol_name <span class="keyword">for</span> b <span class="keyword">in</span> watchlist[token].kol_buys}
+
+  <span class="comment"># 7. KOL₂ detection</span>
+  <span class="keyword">if</span> len(unique_kols) >= 2 <span class="keyword">and not</span> watchlist[token].signal_emitted:
+    watchlist[token].signal_emitted = True
+    kol1_rec = watchlist[token].kol_buys[0]
+    kol2_rec = record
+
+    signal = EntrySignal(
+      token_address  = token,
+      kol1           = kol1_rec,
+      kol2           = kol2_rec,
+      kol_count      = len(unique_kols),
+      signal_ts      = record.timestamp,
+    )
+    <span class="keyword">await</span> enricher_queue.put(signal)
+
+  <span class="comment"># 8. KOL₃+ arrives after signal already emitted</span>
+  <span class="keyword">if</span> len(unique_kols) > 2 <span class="keyword">and</span> watchlist[token].signal_emitted:
+    <span class="keyword">await</span> update_queue.put((token, record))
+    <span class="comment"># tracker.py will update kol_count_final in CSV</span></code></pre>
+
+<h3>Sell Detection</h3>
+<pre><code><span class="keyword">on</span> RawKOLEvent(type="sell"):
+
+  token = event.token_address.lower()
+  <span class="keyword">if</span> token <span class="keyword">in</span> watchlist:
+    watchlist[token].kol_sells.append(KOLSellRecord(
+      kol_name    = event.kol_name,
+      block_number= event.block_number,
+      timestamp   = block_ts_cache[event.block_number],
+      tx_hash     = event.tx_hash,
+    ))
+    <span class="comment"># Used by enricher to determine kol1_held_at_entry:</span>
+    <span class="comment"># if KOL₁ sold before KOL₂ entry → kol1_held_at_entry = False</span></code></pre>
+
+<h3>Watchlist Cleanup (Periodic Task)</h3>
+<p>Run every 60 seconds. Remove entries older than <code>WATCHLIST_EXPIRY_SEC</code> that have no active tracker. Log evicted entries for debugging.</p>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<h2 id="mod-gmgn"><span class="num">8.</span> Module: gmgn_client.py</h2>
+
+<h3>Responsibilities</h3>
+<p>All GMGN HTTP communication. Authentication parameter injection. Token-bucket rate limiting. Retry with exponential backoff. Response parsing.</p>
+
+<h3>Authentication (Every Request)</h3>
+<p>Every GMGN API call requires these additions:</p>
+<table>
+  <thead><tr><th>Component</th><th>Value</th><th>Notes</th></tr></thead>
+  <tbody>
+    <tr><td>Header <code>X-APIKEY</code></td><td><code>GMGN_API_KEY</code> from .env</td><td>Always required</td></tr>
+    <tr><td>Query param <code>timestamp</code></td><td><code>int(time.time())</code></td><td>Unix seconds. Server rejects if off by >5 seconds. <strong>Ensure system clock is NTP-synced.</strong></td></tr>
+    <tr><td>Query param <code>client_id</code></td><td><code>str(uuid.uuid4())</code></td><td>Fresh UUID per request. Replay prevention within 7 seconds.</td></tr>
+  </tbody>
+</table>
+
+<div class="callout callout-red">
+  <div class="callout-title">Clock Skew Warning</div>
+  GMGN rejects requests where <code>timestamp</code> differs from server time by more than ±5 seconds. On your Hetzner VPS, ensure <code>chrony</code> or <code>ntpd</code> is running and synced. A 6-second drift = 100% request failures.
+</div>
+
+<h3>Rate Limiter (Token Bucket)</h3>
+<p>Implements a classic token bucket algorithm shared across all GMGN methods:</p>
+<table>
+  <thead><tr><th>Parameter</th><th>Value</th><th>Meaning</th></tr></thead>
+  <tbody>
+    <tr><td><code>capacity</code></td><td>5</td><td>Max burst size. Allows 5 calls in rapid succession when a signal arrives.</td></tr>
+    <tr><td><code>rate</code></td><td>2.0/sec</td><td>Steady-state refill rate. Sustainable long-term throughput.</td></tr>
+  </tbody>
+</table>
+<p>The <code>acquire()</code> method is <code>async</code> — it awaits (non-blocking) until a token is available. This naturally throttles all concurrent GMGN callers without explicit locks.</p>
+
+<h3>Retry Logic</h3>
+<table>
+  <thead><tr><th>Scenario</th><th>Action</th></tr></thead>
+  <tbody>
+    <tr><td>HTTP 200 + <code>code=0</code></td><td>Success — return <code>data</code></td></tr>
+    <tr><td>HTTP 200 + <code>code≠0</code></td><td>GMGN business error — log, return None</td></tr>
+    <tr><td>HTTP 429</td><td>Rate limited — back off 3×, 9×, 27× the normal delay</td></tr>
+    <tr><td>HTTP 5xx</td><td>Server error — retry with normal backoff</td></tr>
+    <tr><td>Timeout / ConnectionError</td><td>Retry with normal backoff</td></tr>
+    <tr><td>3 retries exhausted</td><td>Return None — caller handles gracefully</td></tr>
+  </tbody>
+</table>
+<p>Retry delays: <code>[1.0, 3.0, 10.0]</code> seconds. For 429, multiply by 3: <code>[3.0, 9.0, 30.0]</code>.</p>
+
+<h3>Exposed Methods</h3>
+<table>
+  <thead><tr><th>Method</th><th>GMGN Endpoint</th><th>Fixed Params</th><th>Returns</th></tr></thead>
+  <tbody>
+    <tr><td><code>get_token_info(token_addr)</code></td><td><code>GET /v1/token/info</code></td><td>chain=bsc</td><td>Full TokenInfoData (nested: dev, price, stat, wallet_tags_stat)</td></tr>
+    <tr><td><code>get_token_security(token_addr)</code></td><td><code>GET /v1/token/security</code></td><td>chain=bsc</td><td>TokenSecurityData (is_honeypot, taxes, renounced, etc.)</td></tr>
+    <tr><td><code>get_wallet_stats(wallet_addr, period)</code></td><td><code>GET /v1/user/wallet_stats</code></td><td>chain=bsc</td><td>WalletStatItem (winrate, PnL distribution, avg hold)</td></tr>
+    <tr><td><code>get_wallet_token_balance(wallet, token)</code></td><td><code>GET /v1/user/wallet_token_balance</code></td><td>chain=bsc</td><td>Balance, decimal, block height</td></tr>
+    <tr><td><code>get_token_kline(token, resolution, from_ts, to_ts)</code></td><td><code>GET /v1/market/token_kline</code></td><td>chain=bsc</td><td>List of OHLCV candles</td></tr>
+    <tr><td><code>get_token_top_holders(token, tag, limit)</code></td><td><code>GET /v1/market/token_top_holders</code></td><td>chain=bsc</td><td>List of top holders with PnL</td></tr>
+  </tbody>
+</table>
+
+<h3>Caching Layer</h3>
+<p>Three LRU caches with different TTLs, checked <strong>before</strong> making any GMGN call:</p>
+<table>
+  <thead><tr><th>Cache</th><th>Key</th><th>TTL</th><th>Rationale</th></tr></thead>
+  <tbody>
+    <tr><td><code>deployer_cache</code></td><td>creator_address</td><td>60 min</td><td>Deployer history doesn't change between tokens. One deployer may launch many tokens — cache saves N-1 calls.</td></tr>
+    <tr><td><code>wallet_stats_cache</code></td><td>kol_address</td><td>10 min</td><td>Win rate changes slowly. If 3 signals fire within 10 min involving KOL "A", we only call wallet_stats once.</td></tr>
+    <tr><td><code>security_cache</code></td><td>token_address</td><td>5 min</td><td>Short TTL because security status CAN change (honeypot toggle). But still avoids repeated calls during enrichment + tracking.</td></tr>
+  </tbody>
+</table>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<h2 id="mod-enricher"><span class="num">9.</span> Module: enricher.py</h2>
+
+<h3>Responsibilities</h3>
+<p>Consume <code>EntrySignal</code> from the queue. Orchestrate GMGN calls in optimal order. Apply kill switches. Build the enriched feature row. Dispatch to logger, alerter, and tracker.</p>
+
+<h3>Pipeline Steps</h3>
+
+<h4>Step 1: Critical Data (Parallel)</h4>
+<p>Fire two GMGN calls simultaneously. Both are <strong>required</strong> — if either fails after retries, log as incomplete signal and skip.</p>
+<table>
+  <thead><tr><th>Call</th><th>Purpose</th><th class="col-type">Required</th></tr></thead>
+  <tbody>
+    <tr><td><code>get_token_info(token)</code></td><td>mcap, holders, dev info, wallet composition, price data</td><td><span class="badge badge-red">YES</span></td></tr>
+    <tr><td><code>get_token_security(token)</code></td><td>honeypot check, taxes, renounced status</td><td><span class="badge badge-red">YES</span></td></tr>
+  </tbody>
+</table>
+
+<h4>Step 2: Kill Switch Evaluation</h4>
+<p>Immediately after Step 1 returns. <strong>Stop all further processing</strong> if any condition is true:</p>
+<table>
+  <thead><tr><th>Condition</th><th>Source Field</th><th>Action</th></tr></thead>
+  <tbody>
+    <tr><td>Honeypot</td><td><code>security.is_honeypot == true</code></td><td>Drop. Log reason.</td></tr>
+    <tr><td>Cannot sell</td><td><code>security.can_not_sell == 1</code></td><td>Drop. Log reason.</td></tr>
+    <tr><td>Sell tax > 10%</td><td><code>float(security.sell_tax) > SELL_TAX_KILL_PCT</code></td><td>Drop. Log reason.</td></tr>
+    <tr><td>Token not Four.meme</td><td><code>info.creation_tool != "fourmeme"</code></td><td>Drop. We only care about Four.meme tokens.</td></tr>
+  </tbody>
+</table>
+
+<h4>Step 3: KOL Stats (Parallel, Optional)</h4>
+<p>Fire up to 3 GMGN calls simultaneously. All are <strong>optional</strong> — proceed with NaN if any fail.</p>
+<table>
+  <thead><tr><th>Call</th><th>Purpose</th><th class="col-type">Required</th></tr></thead>
+  <tbody>
+    <tr><td><code>get_wallet_stats(kol1_addr, "7d")</code></td><td>KOL₁ 7-day win rate, avg hold period</td><td><span class="badge badge-blue">OPTIONAL</span></td></tr>
+    <tr><td><code>get_wallet_stats(kol2_addr, "7d")</code></td><td>KOL₂ 7-day win rate, avg hold period</td><td><span class="badge badge-blue">OPTIONAL</span></td></tr>
+    <tr><td><code>get_wallet_token_balance(kol1_addr, token)</code></td><td>Is KOL₁ still holding at signal time?</td><td><span class="badge badge-blue">OPTIONAL</span></td></tr>
+  </tbody>
+</table>
+
+<div class="callout callout-purple">
+  <div class="callout-title">GMGN Budget Per Signal</div>
+  <strong>Minimum: 2 calls</strong> (token/info + token/security) — Step 1 only.<br>
+  <strong>Full enrichment: 5 calls</strong> (2 + 2 wallet_stats + 1 balance) — Steps 1+3.<br>
+  Wall time: ~2–3 seconds with rate limiter at 2/sec + burst 5.<br>
+  If GMGN is under pressure, degrade to minimum 2 calls.
+</div>
+
+<h4>Step 4: KOL₁ Held-at-Entry (Local Fallback)</h4>
+<p>If the GMGN <code>wallet_token_balance</code> call failed, fall back to local sell detection: check if <code>watchlist[token].kol_sells</code> contains a sell from KOL₁ before the KOL₂ buy timestamp. If no sell found, assume held = True.</p>
+
+<h4>Step 5: Build Features</h4>
+<p>Call <code>features.build_row()</code> to flatten everything into the CSV row. See <a href="#mod-features">features.py</a>.</p>
+
+<h4>Step 6: Dispatch</h4>
+<p>Three parallel dispatches (all non-blocking, fire-and-forget):</p>
+<ul>
+  <li><code>logger.append_signal(row)</code> — write to CSV</li>
+  <li><code>alerter.send_signal(row)</code> — Telegram message</li>
+  <li><code>tracker.start_tracking(token, signal_id, entry_mcap)</code> — begin peak/low monitoring</li>
+</ul>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<h2 id="mod-features"><span class="num">10.</span> Module: features.py</h2>
+
+<h3>Responsibilities</h3>
+<p>Single function: <code>build_row(signal, token_info, token_security, kol1_stats, kol2_stats, kol1_held)</code> → <code>dict</code> matching the CSV schema column-for-column.</p>
+
+<h3>Key Derivation Rules</h3>
+<table>
+  <thead><tr><th>Feature</th><th>Source</th><th>Derivation</th></tr></thead>
+  <tbody>
+    <tr><td><code>token_age_sec</code></td><td>signal_ts, creation_timestamp</td><td><code>signal_ts - token_create_ts</code>. None if creation_timestamp is 0.</td></tr>
+    <tr><td><code>entry_mcap_usd</code></td><td>price.price, total_supply</td><td><code>float(price) × float(total_supply)</code>. Both are strings from GMGN.</td></tr>
+    <tr><td><code>combo_k1k2</code></td><td>kol1.kol_name, kol2.kol_name</td><td><code>f"{kol1_name}→{kol2_name}"</code></td></tr>
+    <tr><td><code>k1k2_delta_blocks</code></td><td>block numbers</td><td><code>kol2.block_number - kol1.block_number</code></td></tr>
+    <tr><td><code>k1k2_delta_sec</code></td><td>timestamps</td><td><code>kol2.timestamp - kol1.timestamp</code></td></tr>
+    <tr><td><code>buy_sell_ratio_1h</code></td><td>price.buys_1h, sells_1h</td><td><code>buys_1h / max(sells_1h, 1)</code></td></tr>
+    <tr><td><code>holder_growth_k1_to_k2</code></td><td>kol1 holder snapshot, entry_holder_count</td><td>Approximate: not directly available from GMGN at KOL₁ time. Set to NaN initially. Future: reconstruct from evm-indexer.</td></tr>
+    <tr><td><code>kol1_held_at_entry</code></td><td>GMGN balance OR local sell detection</td><td>True if balance > 0 OR no sell record before KOL₂ timestamp</td></tr>
+    <tr><td><code>bonding_curve_pct</code></td><td>token_info</td><td>GMGN doesn't directly expose bonding curve %. Use <code>launchpad_status</code>: "0" = still on bonding curve (internal market), "1" = graduated. For numeric %, would need Four.meme contract read (future enhancement).</td></tr>
+  </tbody>
+</table>
+
+<h3>safe_float Helper</h3>
+<p>GMGN returns many numeric fields as strings (e.g. <code>"0.0123"</code>) and some as None or empty string. This helper handles all cases:</p>
+<pre><code><span class="keyword">def</span> safe_float(val, default=None):
+    <span class="keyword">if</span> val <span class="keyword">is</span> None <span class="keyword">or</span> val == "":
+        <span class="keyword">return</span> default
+    <span class="keyword">try:</span>
+        <span class="keyword">return</span> float(val)
+    <span class="keyword">except</span> (ValueError, TypeError):
+        <span class="keyword">return</span> default</code></pre>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<h2 id="mod-tracker"><span class="num">11.</span> Module: tracker.py</h2>
+
+<h3>Responsibilities</h3>
+<p>After a signal is emitted, track the token's price over time to record <code>peak_mcap_usd</code>, <code>low_mcap_usd</code>, <code>graduated</code>, and KOL PnL as outcome labels for ML training.</p>
+
+<h3>Active Track Structure</h3>
+<pre><code><span class="type">ActiveTrack</span>:
+  token_address:    str
+  signal_id:        str
+  entry_mcap_usd:   float
+  entry_price_usd:  float
+  entry_ts:         int
+  peak_mcap_usd:    float     <span class="comment"># updated on each poll</span>
+  low_mcap_usd:     float     <span class="comment"># updated on each poll</span>
+  graduated:        bool      <span class="comment"># launchpad_status flipped to "1"</span>
+  expire_ts:        int       <span class="comment"># entry_ts + TRACKER_DURATION_SEC</span>
+  csv_row_index:    int       <span class="comment"># line number in CSV for in-place update</span></code></pre>
+
+<h3>Tracking Loop</h3>
+<pre><code><span class="keyword">active_tracks</span>: dict[str, ActiveTrack]  <span class="comment"># keyed by token_address</span>
+
+<span class="keyword">async def</span> tracker_loop():
+  <span class="keyword">while</span> True:
+    <span class="keyword">await</span> asyncio.sleep(TRACKER_POLL_SEC)  <span class="comment"># 60 seconds</span>
+
+    expired = []
+    <span class="keyword">for</span> token, track <span class="keyword">in</span> active_tracks.items():
+
+      <span class="comment"># Check expiry</span>
+      <span class="keyword">if</span> time.time() > track.expire_ts:
+        expired.append(token)
+        <span class="keyword">continue</span>
+
+      <span class="comment"># Poll current price via GMGN kline</span>
+      candles = <span class="keyword">await</span> gmgn.get_token_kline(
+        token, resolution=<span class="string">"1m"</span>,
+        from_ts=(int(time.time()) - 120) * 1000,  <span class="comment"># last 2 minutes</span>
+        to_ts=int(time.time()) * 1000,
+      )
+
+      <span class="keyword">if</span> candles:
+        latest = candles[-1]
+        current_price = safe_float(latest[<span class="string">"close"</span>])
+        <span class="keyword">if</span> current_price:
+          current_mcap = current_price * track.total_supply
+          track.peak_mcap_usd = max(track.peak_mcap_usd, current_mcap)
+          track.low_mcap_usd  = min(track.low_mcap_usd, current_mcap)
+
+    <span class="comment"># Finalize expired tracks</span>
+    <span class="keyword">for</span> token <span class="keyword">in</span> expired:
+      track = active_tracks.pop(token)
+      peak_mult = track.peak_mcap_usd / track.entry_mcap_usd <span class="keyword">if</span> track.entry_mcap_usd else None
+      logger.update_outcome(track.signal_id, {
+        <span class="string">"peak_mcap_usd"</span>:     track.peak_mcap_usd,
+        <span class="string">"low_mcap_usd"</span>:      track.low_mcap_usd,
+        <span class="string">"peak_mult_vs_entry"</span>: peak_mult,
+        <span class="string">"graduated"</span>:          track.graduated,
+      })</code></pre>
+
+<h3>Capacity Management</h3>
+<p>If <code>len(active_tracks) >= TRACKER_MAX_ACTIVE</code> when a new signal arrives, evict the track closest to expiry. This prevents GMGN call explosion — at max 10 active tracks × 1 kline call/min = 10 GMGN calls/min for tracking.</p>
+
+<h3>GMGN Budget for Tracking</h3>
+<table>
+  <thead><tr><th>Scenario</th><th>Calls/min</th></tr></thead>
+  <tbody>
+    <tr><td>0 active tracks (idle)</td><td>0</td></tr>
+    <tr><td>1 active track (typical)</td><td>1</td></tr>
+    <tr><td>5 active tracks (busy)</td><td>5</td></tr>
+    <tr><td>10 active tracks (max)</td><td>10</td></tr>
+  </tbody>
+</table>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<h2 id="mod-logger"><span class="num">12.</span> Module: logger.py</h2>
+
+<h3>Responsibilities</h3>
+<p>Write enriched signal rows to CSV. Support both append (new signal) and update (outcome labels from tracker).</p>
+
+<h3>Two Operations</h3>
+
+<h4>append_signal(row: dict)</h4>
+<p>Append a new row to <code>forward_signals.csv</code>. If file doesn't exist, create with header row. Uses <code>csv.DictWriter</code> with <code>extrasaction='ignore'</code> for forward compatibility.</p>
+<p>File locking: use <code>fcntl.flock</code> (or <code>asyncio.Lock</code> since single process) to prevent concurrent writes.</p>
+
+<h4>update_outcome(signal_id: str, updates: dict)</h4>
+<p>Find the row with matching <code>signal_id</code> and update the outcome columns (<code>peak_mcap_usd</code>, <code>low_mcap_usd</code>, etc.).</p>
+<p><strong>Implementation:</strong> Read entire CSV into memory, find row, update fields, write back. This is acceptable because the CSV will have at most hundreds of rows per day. For production scale, this moves to ClickHouse UPDATE.</p>
+<p>Alternative simpler approach: write a separate <code>outcomes.csv</code> keyed by <code>signal_id</code>, join at analysis time. This avoids read-modify-write on the main CSV.</p>
+
+<div class="callout callout-green">
+  <div class="callout-title">Recommendation</div>
+  Use the <strong>separate outcomes.csv</strong> approach for simplicity. Main CSV is append-only (safe, no corruption risk). Outcomes CSV is also append-only (one row per signal_id when tracking expires). Join them in your EDA notebook.
+</div>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<h2 id="mod-alerter"><span class="num">13.</span> Module: alerter.py</h2>
+
+<h3>Responsibilities</h3>
+<p>Send Telegram notifications when a signal fires. Non-blocking, fire-and-forget. Failures are logged but never block the pipeline.</p>
+
+<h3>Message Format</h3>
+<pre><code><span class="signal">🔔 KOL Signal: {token_symbol}</span>
+
+Token: {token_name} ({token_symbol})
+Addr:  {token_address}
+Tool:  {creation_tool}
+
+KOL₁:  {kol1_name} — ${kol1_buy_usd:.0f} @ block {kol1_block}
+KOL₂:  {kol2_name} — ${kol2_buy_usd:.0f} @ block {kol2_block}
+Combo: {combo_k1k2}
+Delta: {k1k2_delta_blocks} blocks ({k1k2_delta_sec}s)
+Count: {kol_count_at_entry} KOLs
+
+MCap:     ${entry_mcap_usd:,.0f}
+Holders:  {entry_holder_count}
+Liq:      ${entry_liquidity_usd:,.0f}
+
+Security: {'✅ Clean' if not is_honeypot else '❌ HONEYPOT'}
+Tax:      Buy {buy_tax_pct}% / Sell {sell_tax_pct}%
+Renounced:{is_renounced}
+
+Smart: {smart_wallet_count}  Sniper: {sniper_wallet_count}
+Whale: {whale_wallet_count}  Bundler: {bundler_wallet_count}
+
+GMGN: https://gmgn.ai/bsc/token/{token_address}</code></pre>
+
+<h3>Implementation</h3>
+<p>Use <code>aiohttp</code> to POST to Telegram Bot API. Requires <code>TELEGRAM_BOT_TOKEN</code> and <code>TELEGRAM_CHAT_ID</code> in .env. Timeout: 5 seconds. No retries — if Telegram is down, the signal is still logged to CSV.</p>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<h2 id="mod-main"><span class="num">14.</span> Module: main.py</h2>
+
+<h3>Responsibilities</h3>
+<p>Entrypoint. Initialize all components. Launch async tasks. Handle graceful shutdown.</p>
+
+<h3>Startup Sequence</h3>
+<ol>
+  <li>Load config (validates .env, builds KOL registry)</li>
+  <li>Initialize <code>aiohttp.ClientSession</code> (shared across GMGN client)</li>
+  <li>Initialize GMGN rate limiter</li>
+  <li>Create async queues: <code>event_queue</code>, <code>enricher_queue</code>, <code>update_queue</code></li>
+  <li>Fetch initial BNB price (one GMGN call or Chainlink RPC read)</li>
+  <li>Launch async tasks</li>
+</ol>
+
+<h3>Async Task Map</h3>
+<table>
+  <thead><tr><th>Task</th><th>Function</th><th>Description</th></tr></thead>
+  <tbody>
+    <tr><td><span class="badge badge-blue">T1</span></td><td><code>wss_listener.run(event_queue)</code></td><td>WSS connection, block subscription, log fetching. Long-running.</td></tr>
+    <tr><td><span class="badge badge-blue">T2</span></td><td><code>detector.run(event_queue, enricher_queue, update_queue)</code></td><td>Consumes events, manages watchlist, emits signals. Long-running.</td></tr>
+    <tr><td><span class="badge badge-purple">T3</span></td><td><code>enricher.run(enricher_queue)</code></td><td>Consumes signals, calls GMGN, dispatches results. Long-running.</td></tr>
+    <tr><td><span class="badge badge-green">T4</span></td><td><code>tracker.run(update_queue)</code></td><td>Periodic kline polling for active tracks. Long-running.</td></tr>
+    <tr><td><span class="badge badge-orange">T5</span></td><td><code>bnb_price_updater()</code></td><td>Refresh BNB/USD price every 60s. Long-running.</td></tr>
+    <tr><td><span class="badge badge-orange">T6</span></td><td><code>watchlist_cleaner()</code></td><td>Expire stale watchlist entries every 60s. Long-running.</td></tr>
+  </tbody>
+</table>
+
+<h3>Graceful Shutdown</h3>
+<p>On SIGINT/SIGTERM:</p>
+<ol>
+  <li>Set a shared <code>shutdown_event</code> (asyncio.Event)</li>
+  <li>All tasks check <code>shutdown_event.is_set()</code> in their main loops</li>
+  <li>WSS listener closes WebSocket connection</li>
+  <li>Enricher drains remaining items in queue (with timeout)</li>
+  <li>Tracker finalizes all active tracks (writes outcomes)</li>
+  <li>Close aiohttp session</li>
+  <li>Exit cleanly</li>
+</ol>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<h2 id="schema"><span class="num">15.</span> CSV Column Schema (forward_signals.csv)</h2>
+
+<h3>Signal Identity</h3>
+<table>
+  <thead><tr><th class="col-narrow">Column</th><th class="col-type">Type</th><th>Source</th><th>Description</th></tr></thead>
+  <tbody>
+    <tr><td><code>signal_id</code></td><td>str</td><td>uuid4()</td><td>Unique ID for this signal row</td></tr>
+    <tr><td><code>signal_ts</code></td><td>int</td><td>block timestamp</td><td>Unix timestamp when KOL₂ buy confirmed</td></tr>
+    <tr><td><code>token_address</code></td><td>str</td><td>Transfer log</td><td>Token contract address (lowercase)</td></tr>
+    <tr><td><code>token_name</code></td><td>str</td><td>token/info → name</td><td>Token name</td></tr>
+    <tr><td><code>token_symbol</code></td><td>str</td><td>token/info → symbol</td><td>Token symbol</td></tr>
+    <tr><td><code>creation_tool</code></td><td>str</td><td>token/info → creation_tool</td><td>e.g. "fourmeme"</td></tr>
+  </tbody>
+</table>
+
+<h3>Token Creation Context</h3>
+<table>
+  <thead><tr><th class="col-narrow">Column</th><th class="col-type">Type</th><th>Source</th><th>Description</th></tr></thead>
+  <tbody>
+    <tr><td><code>token_create_ts</code></td><td>int</td><td>token/info → creation_timestamp</td><td>Token creation unix timestamp</td></tr>
+    <tr><td><code>token_age_sec</code></td><td>int</td><td>derived</td><td>signal_ts - token_create_ts</td></tr>
+    <tr><td><code>token_create_hour_utc</code></td><td>int</td><td>derived</td><td>Hour of creation (0–23)</td></tr>
+    <tr><td><code>token_create_dow</code></td><td>int</td><td>derived</td><td>Day of week (0=Monday)</td></tr>
+  </tbody>
+</table>
+
+<h3>Deployer Features</h3>
+<table>
+  <thead><tr><th class="col-narrow">Column</th><th class="col-type">Type</th><th>Source</th><th>Description</th></tr></thead>
+  <tbody>
+    <tr><td><code>deployer_address</code></td><td>str</td><td>token/info → dev.creator_address</td><td>Creator wallet</td></tr>
+    <tr><td><code>deployer_prior_launches</code></td><td>int</td><td>token/info → dev.creator_open_count</td><td>Historical token count</td></tr>
+    <tr><td><code>deployer_token_status</code></td><td>str</td><td>token/info → dev.creator_token_status</td><td>"hold" / "sell" / "creator_close"</td></tr>
+    <tr><td><code>deployer_hold_rate</code></td><td>float</td><td>token/info → stat.creator_hold_rate</td><td>Creator's current % of supply</td></tr>
+    <tr><td><code>deployer_top10_rate</code></td><td>float</td><td>token/info → dev.top_10_holder_rate</td><td>Top 10 holder concentration</td></tr>
+  </tbody>
+</table>
+
+<h3>KOL₁ Features</h3>
+<table>
+  <thead><tr><th class="col-narrow">Column</th><th class="col-type">Type</th><th>Source</th><th>Description</th></tr></thead>
+  <tbody>
+    <tr><td><code>kol1_name</code></td><td>str</td><td>KOL registry</td><td>Letter name (A–K)</td></tr>
+    <tr><td><code>kol1_buy_block</code></td><td>int</td><td>Transfer log</td><td>Block number of KOL₁ buy</td></tr>
+    <tr><td><code>kol1_buy_ts</code></td><td>int</td><td>block header</td><td>Unix timestamp of KOL₁ buy</td></tr>
+    <tr><td><code>kol1_buy_usd</code></td><td>float</td><td>WBNB paired transfer × BNB price</td><td>KOL₁ buy amount in USD</td></tr>
+    <tr><td><code>kol1_held_at_entry</code></td><td>bool</td><td>GMGN balance OR local sell check</td><td>KOL₁ still holding at signal time</td></tr>
+    <tr><td><code>kol1_7d_winrate</code></td><td>float</td><td>wallet_stats → pnl_stat.winrate</td><td>KOL₁ 7-day win rate (0–1). NaN if call failed.</td></tr>
+    <tr><td><code>kol1_7d_token_count</code></td><td>int</td><td>wallet_stats → pnl_stat.token_num</td><td>Tokens traded in 7 days</td></tr>
+    <tr><td><code>kol1_7d_avg_hold_sec</code></td><td>float</td><td>wallet_stats → pnl_stat.avg_holding_period</td><td>Average hold duration in seconds</td></tr>
+  </tbody>
+</table>
+
+<h3>KOL₂ Features</h3>
+<table>
+  <thead><tr><th class="col-narrow">Column</th><th class="col-type">Type</th><th>Source</th><th>Description</th></tr></thead>
+  <tbody>
+    <tr><td><code>kol2_name</code></td><td>str</td><td>KOL registry</td><td>Letter name (A–K)</td></tr>
+    <tr><td><code>kol2_buy_block</code></td><td>int</td><td>Transfer log</td><td>Block number of KOL₂ buy</td></tr>
+    <tr><td><code>kol2_buy_ts</code></td><td>int</td><td>block header</td><td>Unix timestamp of KOL₂ buy</td></tr>
+    <tr><td><code>kol2_buy_usd</code></td><td>float</td><td>WBNB paired transfer × BNB price</td><td>KOL₂ buy amount in USD</td></tr>
+    <tr><td><code>kol2_7d_winrate</code></td><td>float</td><td>wallet_stats → pnl_stat.winrate</td><td>KOL₂ 7-day win rate (0–1)</td></tr>
+    <tr><td><code>kol2_7d_token_count</code></td><td>int</td><td>wallet_stats → pnl_stat.token_num</td><td>Tokens traded in 7 days</td></tr>
+    <tr><td><code>kol2_7d_avg_hold_sec</code></td><td>float</td><td>wallet_stats → pnl_stat.avg_holding_period</td><td>Average hold duration in seconds</td></tr>
+  </tbody>
+</table>
+
+<h3>Combo / Timing Features</h3>
+<table>
+  <thead><tr><th class="col-narrow">Column</th><th class="col-type">Type</th><th>Source</th><th>Description</th></tr></thead>
+  <tbody>
+    <tr><td><code>kol_count_at_entry</code></td><td>int</td><td>watchlist unique count</td><td>KOLs holding at signal time (≥2)</td></tr>
+    <tr><td><code>combo_k1k2</code></td><td>str</td><td>derived</td><td>e.g. "D→A"</td></tr>
+    <tr><td><code>k1k2_delta_blocks</code></td><td>int</td><td>derived</td><td>kol2_block - kol1_block</td></tr>
+    <tr><td><code>k1k2_delta_sec</code></td><td>int</td><td>derived</td><td>kol2_ts - kol1_ts</td></tr>
+    <tr><td><code>k1k2_combined_usd</code></td><td>float</td><td>derived</td><td>kol1_buy_usd + kol2_buy_usd</td></tr>
+  </tbody>
+</table>
+
+<h3>KOL₃+ (updated by tracker when additional KOLs join)</h3>
+<table>
+  <thead><tr><th class="col-narrow">Column</th><th class="col-type">Type</th><th>Description</th></tr></thead>
+  <tbody>
+    <tr><td><code>kol3_name</code></td><td>str</td><td>Null if no KOL₃</td></tr>
+    <tr><td><code>kol3_buy_block</code></td><td>int</td><td></td></tr>
+    <tr><td><code>kol3_buy_usd</code></td><td>float</td><td></td></tr>
+    <tr><td><code>kol4_name</code></td><td>str</td><td>Null if no KOL₄</td></tr>
+    <tr><td><code>kol4_buy_block</code></td><td>int</td><td></td></tr>
+    <tr><td><code>kol4_buy_usd</code></td><td>float</td><td></td></tr>
+    <tr><td><code>kol5_name</code></td><td>str</td><td>Null if no KOL₅</td></tr>
+    <tr><td><code>kol5_buy_block</code></td><td>int</td><td></td></tr>
+    <tr><td><code>kol5_buy_usd</code></td><td>float</td><td></td></tr>
+    <tr><td><code>kol_count_final</code></td><td>int</td><td>Final count after tracking window</td></tr>
+    <tr><td><code>combo_k1k2k3</code></td><td>str</td><td>e.g. "D→A→E". Null if no KOL₃.</td></tr>
+  </tbody>
+</table>
+
+<h3>Token State at Entry</h3>
+<table>
+  <thead><tr><th class="col-narrow">Column</th><th class="col-type">Type</th><th>Source</th><th>Description</th></tr></thead>
+  <tbody>
+    <tr><td><code>entry_mcap_usd</code></td><td>float</td><td>price × total_supply</td><td>Market cap at signal time</td></tr>
+    <tr><td><code>entry_price_usd</code></td><td>float</td><td>token/info → price.price</td><td>Token price at signal</td></tr>
+    <tr><td><code>entry_holder_count</code></td><td>int</td><td>token/info → holder_count</td><td>Holders at signal time</td></tr>
+    <tr><td><code>entry_liquidity_usd</code></td><td>float</td><td>token/info → liquidity</td><td>Pool liquidity at signal</td></tr>
+    <tr><td><code>launchpad_status</code></td><td>str</td><td>token/info</td><td>"0" = bonding curve, "1" = migrated</td></tr>
+  </tbody>
+</table>
+
+<h3>Token Security</h3>
+<table>
+  <thead><tr><th class="col-narrow">Column</th><th class="col-type">Type</th><th>Source</th><th>Description</th></tr></thead>
+  <tbody>
+    <tr><td><code>is_honeypot</code></td><td>bool</td><td>token/security</td><td>Should always be False (kill switch)</td></tr>
+    <tr><td><code>buy_tax_pct</code></td><td>float</td><td>token/security → buy_tax</td><td>Buy tax as decimal</td></tr>
+    <tr><td><code>sell_tax_pct</code></td><td>float</td><td>token/security → sell_tax</td><td>Sell tax as decimal</td></tr>
+    <tr><td><code>is_renounced</code></td><td>bool</td><td>token/security → is_renounced</td><td>Ownership renounced</td></tr>
+    <tr><td><code>is_open_source</code></td><td>bool</td><td>token/security → is_open_source</td><td>Contract verified</td></tr>
+    <tr><td><code>burn_ratio</code></td><td>float</td><td>token/security → burn_ratio</td><td>0–1</td></tr>
+  </tbody>
+</table>
+
+<h3>Wallet Composition at Entry</h3>
+<table>
+  <thead><tr><th class="col-narrow">Column</th><th class="col-type">Type</th><th>Source</th><th>Description</th></tr></thead>
+  <tbody>
+    <tr><td><code>smart_wallet_count</code></td><td>int</td><td>token/info → wallet_tags_stat</td><td>Smart money wallets holding</td></tr>
+    <tr><td><code>sniper_wallet_count</code></td><td>int</td><td>wallet_tags_stat</td><td>Snipers detected</td></tr>
+    <tr><td><code>whale_wallet_count</code></td><td>int</td><td>wallet_tags_stat</td><td>Whale wallets holding</td></tr>
+    <tr><td><code>bundler_wallet_count</code></td><td>int</td><td>wallet_tags_stat</td><td>Bundler wallets detected</td></tr>
+    <tr><td><code>fresh_wallet_rate</code></td><td>float</td><td>stat.fresh_wallet_rate</td><td>% fresh wallets (wash trading signal)</td></tr>
+    <tr><td><code>bot_degen_rate</code></td><td>float</td><td>stat.bot_degen_rate</td><td>% bot/degen wallets</td></tr>
+    <tr><td><code>bluechip_owner_pct</code></td><td>float</td><td>stat.bluechip_owner_percentage</td><td>Blue chip holder %</td></tr>
+  </tbody>
+</table>
+
+<h3>Market Context</h3>
+<table>
+  <thead><tr><th class="col-narrow">Column</th><th class="col-type">Type</th><th>Source</th><th>Description</th></tr></thead>
+  <tbody>
+    <tr><td><code>bnb_price_usd</code></td><td>float</td><td>cached BNB price</td><td>BNB/USD at signal time</td></tr>
+    <tr><td><code>volume_1h_usd</code></td><td>float</td><td>price.volume_1h</td><td>Token volume last hour</td></tr>
+    <tr><td><code>buys_1h</code></td><td>int</td><td>price.buys_1h</td><td>Buy tx count last hour</td></tr>
+    <tr><td><code>sells_1h</code></td><td>int</td><td>price.sells_1h</td><td>Sell tx count last hour</td></tr>
+    <tr><td><code>buy_sell_ratio_1h</code></td><td>float</td><td>derived</td><td>buys_1h / max(sells_1h, 1)</td></tr>
+  </tbody>
+</table>
+
+<h3>Outcome Labels (written by tracker after expiry)</h3>
+<table>
+  <thead><tr><th class="col-narrow">Column</th><th class="col-type">Type</th><th>Source</th><th>Description</th></tr></thead>
+  <tbody>
+    <tr><td><code>peak_mcap_usd</code></td><td>float</td><td>kline tracking</td><td>Highest mcap observed after entry</td></tr>
+    <tr><td><code>low_mcap_usd</code></td><td>float</td><td>kline tracking</td><td>Lowest mcap observed after entry</td></tr>
+    <tr><td><code>peak_mult_vs_entry</code></td><td>float</td><td>derived</td><td>peak_mcap / entry_mcap</td></tr>
+    <tr><td><code>graduated</code></td><td>bool</td><td>launchpad_status poll</td><td>Did token migrate to DEX during tracking</td></tr>
+  </tbody>
+</table>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<h2 id="data-structures"><span class="num">16.</span> Internal Data Structures (models.py)</h2>
+
+<p>All defined as Python <code>dataclasses</code> with <code>slots=True</code> for memory efficiency.</p>
+
+<pre><code><span class="comment"># ── Config ──</span>
+<span class="type">KOLInfo</span>:
+  name:     str          <span class="comment"># "A"</span>
+  address:  str          <span class="comment"># "0xbf00..." (lowercase)</span>
+  group:    str          <span class="comment"># "GOAT"</span>
+  emoji:    str          <span class="comment"># ""</span>
+
+<span class="comment"># ── WSS → Detector ──</span>
+<span class="type">RawKOLEvent</span>:
+  event_type:     str    <span class="comment"># "buy" | "sell"</span>
+  kol_name:       str
+  kol_address:    str
+  token_address:  str
+  amount_raw:     int
+  block_number:   int
+  tx_hash:        str
+  log_index:      int
+
+<span class="comment"># ── Detector internal ──</span>
+<span class="type">KOLBuyRecord</span>:
+  kol_name:       str
+  kol_address:    str
+  block_number:   int
+  timestamp:      int
+  amount_raw:     int
+  buy_usd:        float
+  tx_hash:        str
+
+<span class="type">KOLSellRecord</span>:
+  kol_name:       str
+  block_number:   int
+  timestamp:      int
+  tx_hash:        str
+
+<span class="type">WatchlistEntry</span>:
+  token_address:    str
+  kol_buys:         list[KOLBuyRecord]
+  kol_sells:        list[KOLSellRecord]
+  first_seen_ts:    int
+  last_updated_ts:  int
+  signal_emitted:   bool
+  tracking_active:  bool
+
+<span class="comment"># ── Detector → Enricher ──</span>
+<span class="type">EntrySignal</span>:
+  token_address:    str
+  kol1:             KOLBuyRecord
+  kol2:             KOLBuyRecord
+  kol_count:        int
+  signal_ts:        int
+
+<span class="comment"># ── Tracker ──</span>
+<span class="type">ActiveTrack</span>:
+  token_address:    str
+  signal_id:        str
+  entry_mcap_usd:   float
+  entry_price_usd:  float
+  total_supply:     float
+  entry_ts:         int
+  peak_mcap_usd:    float
+  low_mcap_usd:     float
+  graduated:        bool
+  expire_ts:        int</code></pre>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<h2 id="gmgn-endpoints"><span class="num">17.</span> GMGN Endpoint Map</h2>
+
+<p>Complete list of GMGN endpoints used, organized by pipeline stage.</p>
+
+<table>
+  <thead><tr><th>Stage</th><th>Endpoint</th><th>Method</th><th>Key Params</th><th>Critical Fields Used</th></tr></thead>
+  <tbody>
+    <tr>
+      <td rowspan="2"><span class="badge badge-red">Enrichment</span></td>
+      <td><code>/v1/token/info</code></td>
+      <td>GET</td>
+      <td>chain, address</td>
+      <td>name, symbol, creation_timestamp, creation_tool, holder_count, liquidity, total_supply, <strong>dev{}</strong>: creator_address, creator_open_count, creator_token_status, top_10_holder_rate, <strong>price{}</strong>: price, volume_1h, buys_1h, sells_1h, <strong>stat{}</strong>: creator_hold_rate, fresh_wallet_rate, bot_degen_rate, bluechip_owner_percentage, <strong>wallet_tags_stat{}</strong>: smart_wallets, sniper_wallets, whale_wallets, bundler_wallets</td>
+    </tr>
+    <tr>
+      <td><code>/v1/token/security</code></td>
+      <td>GET</td>
+      <td>chain, address</td>
+      <td>is_honeypot, can_sell, can_not_sell, buy_tax, sell_tax, is_renounced, is_open_source, burn_ratio</td>
+    </tr>
+    <tr>
+      <td rowspan="2"><span class="badge badge-blue">KOL Stats</span></td>
+      <td><code>/v1/user/wallet_stats</code></td>
+      <td>GET</td>
+      <td>chain, wallet_address, period="7d"</td>
+      <td><strong>pnl_stat{}</strong>: winrate, token_num, avg_holding_period</td>
+    </tr>
+    <tr>
+      <td><code>/v1/user/wallet_token_balance</code></td>
+      <td>GET</td>
+      <td>chain, wallet_address, token_address</td>
+      <td>balance (to check if kol1 still holds)</td>
+    </tr>
+    <tr>
+      <td><span class="badge badge-green">Tracking</span></td>
+      <td><code>/v1/market/token_kline</code></td>
+      <td>GET</td>
+      <td>chain, address, resolution="1m", from, to</td>
+      <td>close price → derive current mcap for peak/low</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="callout callout-orange">
+  <div class="callout-title">Endpoints NOT used (and why)</div>
+  <strong>/v1/user/wallet_activity</strong> — We use QuickNode WSS for detection instead. Would cost 11 polling calls per cycle.<br>
+  <strong>/v1/user/wallet_holdings</strong> — Too expensive for routine use. wallet_token_balance is cheaper for single-token check.<br>
+  <strong>/v1/market/token_top_traders</strong> — Valuable but expensive. Defer to ClickHouse evm-indexer for top trader analysis.<br>
+  <strong>/v1/market/token_top_holders</strong> — Same: defer to later enrichment phase.<br>
+  <strong>/v1/market/rank</strong> — Not needed. We discover tokens via KOL activity, not rankings.<br>
+  <strong>/v1/trenches</strong> — Not needed. Same reason.<br>
+  <strong>/v1/trade/*</strong> — Requires critical auth (wallet signature). Not used in monitoring. Reserved for future auto-execution.
+</div>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<h2 id="gmgn-auth"><span class="num">18.</span> GMGN Auth Mechanics</h2>
+
+<p>All our endpoints use <strong>Standard Auth</strong> only (no signature). The flow:</p>
+
+<pre><code><span class="comment"># For every GMGN request:</span>
+
+<span class="label">Headers:</span>
+  X-APIKEY: {GMGN_API_KEY}        <span class="comment"># from .env</span>
+
+<span class="label">Query Params (appended to every call):</span>
+  timestamp = int(time.time())     <span class="comment"># must be within ±5s of server time</span>
+  client_id = str(uuid.uuid4())    <span class="comment"># fresh UUID, replay prevention within 7s</span>
+
+<span class="label">Example full URL:</span>
+  https://gmgn.ai/api/v1/token/info
+    ?chain=bsc
+    &address=0xabcd...
+    &timestamp=1712000000
+    &client_id=550e8400-e29b-41d4-a716-446655440000</code></pre>
+
+<div class="callout callout-red">
+  <div class="callout-title">Critical: NTP Sync</div>
+  The ±5 second timestamp window means your server clock MUST be accurate. On Hetzner VPS:<br>
+  <code>sudo apt install chrony && sudo systemctl enable chrony</code><br>
+  Verify with: <code>chronyc tracking</code> — "System time" offset should be &lt;1 second.
+</div>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<h2 id="gmgn-budget"><span class="num">19.</span> GMGN Call Budget</h2>
+
+<h3>Per-Signal Budget</h3>
+<table>
+  <thead><tr><th>Phase</th><th>Calls</th><th>Parallel?</th><th>Required?</th></tr></thead>
+  <tbody>
+    <tr><td>token/info + token/security</td><td>2</td><td>Yes</td><td><span class="badge badge-red">REQUIRED</span></td></tr>
+    <tr><td>wallet_stats (kol1 + kol2)</td><td>2</td><td>Yes</td><td><span class="badge badge-blue">OPTIONAL</span></td></tr>
+    <tr><td>wallet_token_balance (kol1)</td><td>1</td><td>After stats</td><td><span class="badge badge-blue">OPTIONAL</span></td></tr>
+  </tbody>
+</table>
+<p><strong>Minimum: 2 calls/signal. Full: 5 calls/signal. Wall time: 2–3 seconds.</strong></p>
+
+<h3>Steady-State Budget</h3>
+<table>
+  <thead><tr><th>Component</th><th>Calls/min</th><th>Notes</th></tr></thead>
+  <tbody>
+    <tr><td>BNB price refresh</td><td>1</td><td>Every 60s. Can use Chainlink RPC instead (0 GMGN calls).</td></tr>
+    <tr><td>Signal enrichment</td><td>0–15</td><td>Depends on signal rate. 0–3 signals/hour typical → 0–15 calls/hour.</td></tr>
+    <tr><td>Tracker kline polls</td><td>0–10</td><td>1 per active track per minute. Max 10.</td></tr>
+    <tr><td><strong>Total worst case</strong></td><td><strong>~26/min</strong></td><td>10 tracks + 1 BNB + burst of 15 enrichment. Rare scenario.</td></tr>
+    <tr><td><strong>Total typical</strong></td><td><strong>~3–5/min</strong></td><td>1–2 tracks + 1 BNB + occasional enrichment</td></tr>
+  </tbody>
+</table>
+
+<div class="callout callout-green">
+  <div class="callout-title">Conservative Enough?</div>
+  At 2 calls/sec steady rate with burst of 5, we can sustain ~120 calls/min. Typical usage is 3–5 calls/min. We're using about <strong>3–4% of our rate limit capacity</strong> in normal operation. Plenty of headroom.
+</div>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<h2 id="qn-calls"><span class="num">20.</span> QuickNode RPC Calls</h2>
+
+<table>
+  <thead><tr><th>Call</th><th>When</th><th>Frequency</th><th>Via</th></tr></thead>
+  <tbody>
+    <tr><td><code>eth_subscribe("newHeads")</code></td><td>Startup + reconnect</td><td>Once</td><td>WSS</td></tr>
+    <tr><td><code>eth_getLogs</code> (buys)</td><td>Every new block</td><td>~20/min</td><td>HTTP RPC</td></tr>
+    <tr><td><code>eth_getLogs</code> (sells)</td><td>Every new block</td><td>~20/min</td><td>HTTP RPC</td></tr>
+    <tr><td><code>eth_getTransactionReceipt</code></td><td>On each KOL buy event</td><td>~5–20/hour</td><td>HTTP RPC</td></tr>
+    <tr><td><code>eth_blockNumber</code></td><td>On WSS reconnect</td><td>Rare</td><td>HTTP RPC</td></tr>
+    <tr><td>Chainlink <code>latestRoundData</code></td><td>BNB price refresh</td><td>1/min</td><td>HTTP RPC (eth_call)</td></tr>
+  </tbody>
+</table>
+<p><strong>Total: ~41 RPC calls/min steady state.</strong> QuickNode Build plan supports far more than this.</p>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<h2 id="rate-limits"><span class="num">21.</span> Rate Limit Strategy</h2>
+
+<h3>GMGN Rate Limiter (Token Bucket)</h3>
+<pre><code><span class="type">TokenBucket</span>:
+  capacity:     5         <span class="comment"># max burst</span>
+  tokens:       5.0       <span class="comment"># current available (starts full)</span>
+  rate:         2.0       <span class="comment"># tokens added per second</span>
+  last_refill:  monotonic <span class="comment"># time of last refill</span>
+
+  <span class="keyword">async</span> acquire():
+    <span class="comment"># Refill tokens based on elapsed time</span>
+    now = monotonic()
+    elapsed = now - last_refill
+    tokens = min(capacity, tokens + elapsed * rate)
+    last_refill = now
+
+    <span class="comment"># Wait if no tokens available</span>
+    <span class="keyword">while</span> tokens < 1.0:
+      wait_time = (1.0 - tokens) / rate
+      <span class="keyword">await</span> asyncio.sleep(wait_time)
+      <span class="comment"># re-refill after sleep</span>
+      ...
+    tokens -= 1.0</code></pre>
+
+<h3>Adaptive Backoff</h3>
+<p>If we receive HTTP 429 from GMGN, the rate limiter temporarily reduces capacity:</p>
+<ul>
+  <li>On first 429: reduce <code>rate</code> to 1.0/sec for 60 seconds</li>
+  <li>On second 429 within 5 minutes: reduce to 0.5/sec for 300 seconds</li>
+  <li>On third: reduce to 0.2/sec for 600 seconds</li>
+  <li>Auto-recover after the cooldown period</li>
+</ul>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<h2 id="error-handling"><span class="num">22.</span> Error Handling Matrix</h2>
+
+<table>
+  <thead><tr><th>Error</th><th>Component</th><th>Action</th></tr></thead>
+  <tbody>
+    <tr><td>WSS disconnect</td><td>wss_listener</td><td>Exponential backoff reconnect. Fetch missed blocks on recovery. Log reconnect_count.</td></tr>
+    <tr><td>eth_getLogs returns empty</td><td>wss_listener</td><td>Normal — most blocks have no KOL activity. Continue.</td></tr>
+    <tr><td>eth_getLogs RPC error</td><td>wss_listener</td><td>Retry once. If still fails, skip block and log warning. Next block will catch up.</td></tr>
+    <tr><td>eth_getTransactionReceipt fails</td><td>detector</td><td>Set buy_usd = NaN. Signal still proceeds — USD is nice-to-have at detection stage.</td></tr>
+    <tr><td>No WBNB transfer in receipt</td><td>detector</td><td>KOL may have used a different quote token or a router. Set buy_usd = NaN.</td></tr>
+    <tr><td>GMGN token/info fails (all retries)</td><td>enricher</td><td><strong>DROP signal.</strong> Log as incomplete. Cannot enrich without basic token data.</td></tr>
+    <tr><td>GMGN token/security fails</td><td>enricher</td><td><strong>DROP signal.</strong> Cannot verify safety without security data.</td></tr>
+    <tr><td>GMGN wallet_stats fails</td><td>enricher</td><td>Proceed with NaN for winrate columns. Not a blocker.</td></tr>
+    <tr><td>GMGN wallet_token_balance fails</td><td>enricher</td><td>Fall back to local sell detection for kol1_held_at_entry.</td></tr>
+    <tr><td>GMGN kline fails</td><td>tracker</td><td>Skip this poll. Try again next interval. Peak/low not updated this cycle.</td></tr>
+    <tr><td>GMGN 429 (rate limited)</td><td>gmgn_client</td><td>Aggressive backoff (3× delay). Adaptive rate reduction. Log for monitoring.</td></tr>
+    <tr><td>CSV write error</td><td>logger</td><td>Retry once. If fails, buffer in memory (list), retry on next write. Alert via Telegram.</td></tr>
+    <tr><td>Telegram send fails</td><td>alerter</td><td>Log warning. Never retry. Signal is already in CSV.</td></tr>
+  </tbody>
+</table>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<h2 id="kill-switches"><span class="num">23.</span> Kill Switches</h2>
+
+<p>Hard stops that immediately discard a signal. No enrichment, no alert, no tracking. Only a log entry for debugging.</p>
+
+<table>
+  <thead><tr><th>Switch</th><th>Check</th><th>Rationale</th></tr></thead>
+  <tbody>
+    <tr><td><span class="badge badge-red">HONEYPOT</span></td><td><code>security.is_honeypot == true</code></td><td>Cannot sell. Guaranteed loss.</td></tr>
+    <tr><td><span class="badge badge-red">UNSELLABLE</span></td><td><code>security.can_not_sell == 1</code></td><td>Same as honeypot but detected differently.</td></tr>
+    <tr><td><span class="badge badge-red">HIGH TAX</span></td><td><code>float(security.sell_tax) > 0.10</code></td><td>>10% sell tax makes profitable exit nearly impossible.</td></tr>
+    <tr><td><span class="badge badge-red">NOT FOURMEME</span></td><td><code>info.creation_tool != "fourmeme"</code></td><td>We only trade Four.meme tokens. Other launchpads have different dynamics.</td></tr>
+    <tr><td><span class="badge badge-orange">IGNORED TOKEN</span></td><td>token_address ∈ IGNORED_TOKENS</td><td>Caught at detector level. WBNB, USDT, etc.</td></tr>
+  </tbody>
+</table>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<h2 id="monitoring"><span class="num">24.</span> Health Monitoring</h2>
+
+<h3>Metrics to Log (stdout + optional file)</h3>
+<table>
+  <thead><tr><th>Metric</th><th>Frequency</th><th>Source</th></tr></thead>
+  <tbody>
+    <tr><td>WSS connection status</td><td>Every reconnect</td><td>wss_listener</td></tr>
+    <tr><td>Blocks processed / skipped</td><td>Every 100 blocks (~5 min)</td><td>wss_listener</td></tr>
+    <tr><td>KOL events detected (buy/sell counts)</td><td>Every 100 blocks</td><td>detector</td></tr>
+    <tr><td>Watchlist size</td><td>Every cleanup cycle (60s)</td><td>detector</td></tr>
+    <tr><td>Signals emitted / killed</td><td>On each event</td><td>enricher</td></tr>
+    <tr><td>GMGN calls made / failed / 429s</td><td>Every 60s</td><td>gmgn_client</td></tr>
+    <tr><td>GMGN rate limiter tokens available</td><td>Every 60s</td><td>gmgn_client</td></tr>
+    <tr><td>Active tracks count</td><td>Every poll cycle</td><td>tracker</td></tr>
+    <tr><td>CSV rows written</td><td>On each write</td><td>logger</td></tr>
+    <tr><td>BNB price staleness</td><td>Every refresh</td><td>config/bnb_updater</td></tr>
+  </tbody>
+</table>
+
+<h3>Heartbeat</h3>
+<p>Every 5 minutes, log a single heartbeat line summarizing: blocks processed, events seen, signals emitted, GMGN calls made, active tracks. If this line stops appearing, something is stuck.</p>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<h2 id="future"><span class="num">25.</span> Future Integration: ClickHouse + XGBoost</h2>
+
+<p>This is not part of v1 implementation but documents the path forward:</p>
+
+<h4>ClickHouse Integration</h4>
+<ul>
+  <li>Replace CSV logger with ClickHouse INSERT via <code>clickhouse-connect</code> async driver</li>
+  <li>Table schema mirrors the CSV columns exactly</li>
+  <li>Enables: deployer_grad_rate and deployer_rug_proxy_rate queries against your evm-indexer data</li>
+  <li>Enables: holder_growth_k1_to_k2 by querying historical holder counts at KOL₁ block</li>
+  <li>Enables: bonding_curve_pct by reading Four.meme contract state at entry block</li>
+</ul>
+
+<h4>XGBoost Scoring</h4>
+<ul>
+  <li>After collecting ~500+ signals with outcome labels, train XGBoost V1</li>
+  <li>Pipeline: CSV/ClickHouse → pandas → TimeSeriesSplit → XGBoost → SHAP</li>
+  <li>Deploy: load model in enricher.py, score each signal before alerting</li>
+  <li>Alert message includes: composite score + confidence + entry tier (PROBE/CONFIRMED/STRONG)</li>
+  <li>C++ hot path integration: export model via XGBoost native C API for sub-ms inference</li>
+</ul>
+
+<h4>Auto-Execution via GMGN Trade API</h4>
+<ul>
+  <li>Requires critical auth (wallet signature via Ed25519 or RSA-SHA256)</li>
+  <li><code>POST /v1/trade/swap</code> — input_token=WBNB, output_token=meme_token, slippage=auto</li>
+  <li>Position sizing from 3-mode entry framework: PROBE=$10, CONFIRMED=$25, STRONG=$50</li>
+  <li>Only after XGBoost V1 is validated with positive expectancy</li>
+</ul>
+
+<hr>
+
+<div class="callout callout-green">
+  <div class="callout-title">Dependencies (pip)</div>
+  <code>websockets</code>, <code>aiohttp</code>, <code>python-dotenv</code>, <code>orjson</code> (fast JSON parsing, optional but recommended for high-throughput log parsing)
+</div>
+
+<div class="callout callout-blue">
+  <div class="callout-title">Implementation Order</div>
+  1. <code>config.py</code> + <code>models.py</code> — foundations<br>
+  2. <code>gmgn_client.py</code> — test auth + rate limiter against live API<br>
+  3. <code>wss_listener.py</code> — verify block subscription + getLogs filtering works<br>
+  4. <code>detector.py</code> — watchlist + KOL₂ detection (test with live data)<br>
+  5. <code>enricher.py</code> + <code>features.py</code> — wire up GMGN enrichment<br>
+  6. <code>logger.py</code> — CSV output<br>
+  7. <code>alerter.py</code> — Telegram<br>
+  8. <code>tracker.py</code> — peak/low outcome tracking<br>
+  9. <code>main.py</code> — orchestrate everything
+</div>
+
+</main>
+</div>
+</body>
+</html>

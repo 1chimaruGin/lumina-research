@@ -1,0 +1,203 @@
+WITH kol_wallets AS (
+    SELECT wallet, name FROM (VALUES
+        (0xbf004bff64725914ee36d03b87d6965b0ced4903, 'A'),
+        (0x7a2363a401b2340c7941dd2eeff0196a5078d2e6, 'C'),
+        (0x2ce9d43d1cba6ae31d7f07bfe0098dfa2d833373, 'D'),
+        (0xfe631cd3c9f7e879f936515265302677805f87b9, 'B'),
+        (0x077b9981bc8a2ca417cea41861111da63266988b, 'I'),
+        (0x76a280376c5332abbbae1786a73c70116906e757, 'N'),
+        (0x38e47fece3ea323e864c65410f6458c820eaa897, 'O'),
+        (0x085111103c78e708199e1779789eefe9529d5d3a, 'E'),
+        (0x176e6378b7c9010f0456bee76ce3039d36dc37c8, 'F'),
+        (0x7e8fb0392542812476d9f2d0d71c01d1fa0776c5, 'G'),
+        (0xa7d4ffc4eca3c71af150ce302560a9d04a1d2b9f, 'H'),
+        (0x8d5624fa29526c879a1ca7560961e4c5a08089ae, 'J'),
+        (0xa05ec35f7d1eba823cff2ed26aeaed419683742f, 'K'),
+        (0x0cfba30f815e6209bb60480236dad04e00e5c7c9, 'L'),
+        (0xc2c6acd377458010713e733e1b21dd6f670d091c, 'M')
+    ) AS t(wallet, name)
+),
+
+dev_wallets AS (
+    SELECT wallet, name FROM (VALUES
+        (0xd4367bfd77bb1eef476cb8e570ab1cb0a576a66d, '1'),
+        (0x8dbef7eee8c691dc802f8e563112eb3adcbb5b23, '2'),
+        (0x92d693a469cee71422af071b70df6d24125da075, '3'),
+        (0xec6f2d05c0f2e7081cf827460e91a17feb702458, '4'),
+        (0x1ef832120aa68c650e84df4769c5d9616d914014, '5'),
+        (0x47ae16b879bafb7dd0b91f29e4e8c337fc5d2678, '6'),
+        (0x0934524b6d1a3939c0b502c0709196ae44e537e2, '7'),
+        (0x147fc5ee41f3c98d46fe190098b4fc28b66d3018, '8'),
+        (0xeeefff8ce2710fa490e0fcb794235e873c252d2e, '9'),
+        (0xfd89322f0b1566328268e9bf8bb3737d5f5a3baa, '10'),
+        (0x049ac9610a0ceddae2b267f06f6a666176184bf6, '11'),
+        (0x6a900ee716a579a6ea984015697de9fbf98989fc, '12'),
+        (0x3acaf3edb63000b615bee89ffb0effa997bcced8, '13'),
+        (0xc694bc91de4b6397abfbabc9d1293c4ffc2f2863, '14'),
+        (0x64c5260c9d2f842254db163ac034c61849caa0af, '15'),
+        (0xaf02ed92699c10b0d70da0d75474dd4b34655689, '16'),
+        (0xe881f671b1ede86d4a8e3315ce13b77257ec7525, '17'),
+        (0x99a6a6e20b5c09c120e8ba14831559d504b4f312, '18'),
+        (0x9e021739174c058a8947182f2659f9639f6ae8d0, '19'),
+        (0xae0ae9487065b20d190a21e870c98aa7912b90bb, '20'),
+        (0x543e30a7779866ccaec748cefc997de521d5208f, '21'),
+        (0xf38ce55fe4e517e77e1056a54e64f22d43d88c3a, '22'),
+        (0x815f173371323a3f8ea9bf15059e91c9577ef7a7, '23'),
+        (0x2d5f252bc84d055ff664497208b571917e4f951c, '24'),
+        (0xdadca49e762abb5c904223d73388eb9dcceba21c, '25'),
+        (0xc82cc3e9af1f87ef89354a26f12f5b0d231893db, '26'),
+        (0x3cb4dff559945d85ddd1bb75e00661fd325d3d7a, '27'),
+        (0xb49df1498598f12dc3e60c58290bcccd748791c1, '28'),
+        (0x23cee3b38998893f880c4c8f8e297e7c77313761, '29'),
+        (0xd08751b9bf31d1cb8baa854267c3829aacacb3de, '30'),
+        (0x6a4012b20768d9b5df1bdf88b3f8df00ecd4de94, '31'),
+        (0x7dcf275735184a51ade69c7c8e6e54c2dd23aeef, '32'),
+        (0xd7bc6bc24b0f66cbfa78df2e3d9e62c294363e40, '33'),
+        (0x1f6ffc85622304c68340dbaf3f80ddc7bc824de3, '34'),
+        (0x8e634413c6c1155f8cb58bfcbf70c7d00a9cea89, '35'),
+        (0x170332b75c0859a39bf7288f6cbf0db94bb1f567, '36'),
+        (0x78667855f74bbe1e64718a97f33a824fab79ff09, '37'),
+        (0xd41feaa24dede516a501862cf1f376defb811772, '38'),
+        (0x44a8e81138364637cf8404953f1fd34fbf53696f, '39'),
+        (0x8aa9ad83edd1506cd874eefe2b157031a96ce00b, '40'),
+        (0xef3a2e8f40257eedb1a51111360bb3f97773cfaa, '41'),
+        (0x4c740f8e22fc51c2b96fe3460b90758fe6ec61aa, '42'),
+        (0xb83ae281cbd1a3eece0fef1a13ca0a5b268e3c81, '43'),
+        (0xd8fe5585797bd20f10c77a1dba203184d3f2ccfb, '44'),
+        (0xd44e17d5daeab4ec126e2c8395758b55f959298b, '45'),
+        (0x23a8d81a21f9d99c993ff733085cf1fca8062f83, '46'),
+        (0xa415512dbf16889959ee526c758eeafccba26da9, '47'),
+        (0x7eaf232fff53499fd3ead3c93924671b149e4837, '48'),
+        (0xd635f2418ee5083f744d5a2411e1fb649141017b, '49'),
+        (0x3338ac5ce491d0eb015c4520baf21e42fe22027c, '50'),
+        (0x9a51d9fecd5c7026e2cfa32854f27d0976e6c2d0, '51'),
+        (0x694cc4a9203047882539ccdc56bb5d269e83bad4, '52'),
+        (0xae8c69909e4395113b8d146247e8eecf489cbd0a, '53'),
+        (0x6c8ab6bd67d4df8d131e952edcb00b7e77183b60, '54'),
+        (0xa37062d5ad23fca7d41ad83137a9c438ae21349a, '55'),
+        (0x7997512bedeb5579c2bb7c4762500391c7ca4ac8, '56'),
+        (0x9c8838360d856ad32f26ea91474593de2305ca52, '57'),
+        (0x7bddcafff7e86eacb984a94247d41655277fb22b, '58'),
+        (0x9c701dec4120629207b519cfc4fca620b8b7de22, '59'),
+        (0xa9ee9ef3e0e0bcf6501f117015776bcb3b8cc794, '60'),
+        (0xadfce9d91cd52b76819c8d9f71964d51dcb8d263, '61'),
+        (0x9398bad8d8b09dd54f5103c12146b27874cc1811, '62'),
+        (0x4518bd4fdaab00f6c553cf3b0a0e454af2b96072, '63'),
+        (0x4f0f84abd0b2d8a7ae5e252fb96e07946dbbb1a4, '64'),
+        (0x0f93496909e0f93424a9db8cfa141b1094c9abb3, '65'),
+        (0x064bc046a5c630b932eab7025999493cf4a0be09, '66'),
+        (0x11d43e1c7d9756cf371b7ea4b058039d90bdf295, '67'),
+        (0x45d869d18fc77159fa1d0c27ab20f576304d57c6, '68'),
+        (0x3a87c19862d53c23b55556cbf65b539dac44db4a, '69'),
+        (0xd2225bcf148a613a4c31b8477fd7cd9bdca6f220, '70'),
+        (0x40eeaefdfc659281144984cd87ae7210b8b5dfe2, '71'),
+        (0x2c043867169d0059ac5a34ae6076089d4f0c3f9a, '72'),
+        (0x9706688a146aff2d2717e06663d3fd1cbdd11653, '73'),
+        (0xd975cd7231d069fe00346a457dda8b9326b8136f, '74'),
+        (0x6031e85c1d95c172fc65930e058bb117f82754cc, '75'),
+        (0x1f406743ca1022574b403ebf35450cdb12819a40, '76'),
+        (0xe810bc023acd1e59c28024e7b14ec2e52c249083, '77'),
+        (0x3269f3cccc877e6f1f9ca671e5a735345dee4940, '78'),
+        (0x23a6bb06cd1613cf9bc49497f6857dbe31dd990f, '79'),
+        (0x509f557472fb6f78782a64fb4785e9463782498e, '80'),
+        (0x7eb196384c5dfd9515841636fad826603f1b8e84, '81'),
+        (0x195eedd642ae54d60343483704bf7c62af5c8419, '82'),
+        (0xa83b73f5644cde337b61da79589f10ea15548811, '83'),
+        (0xed4f45c475ca7356c5e0b88d448c0793d029ba30, '84'),
+        (0x276dc48f05ac93ae92f7f7f92c47ab5644f35ad0, '85'),
+        (0x0644933bb8a1d38a56c3207981950ffd12de0fb2, '86'),
+        (0x1ecf819647d0ad03443113d2f9c311c1538cce32, '87'),
+        (0xb1bb5b5a92c028240658cd03d3c60d7cd831bf00, '88'),
+        (0x789800dedc9ef2d039359122d836482f1f4fc326, '89'),
+        (0xf4cebee81e876d7b9c9f53b53b96fcba0fa41b59, '90'),
+        (0xe31ca42e1fdf40ffd0648981cf48aee2f2c4856f, '91'),
+        (0xac0ca59b4afe2082e0a2a2b3d96e154b364a3ea4, '92'),
+        (0xdf2237114d595e0bf4d35cbcdebcdf43c55c4669, '93'),
+        (0xba781e8592216bc28f8279b1ff09d9a24ee48705, '94'),
+        (0xe9bb280bf415b0d973abd64dbfa7a3a63e444cce, '95'),
+        (0xf77011e5c66815fafed85b8b19e85e45611ed7a5, '96'),
+        (0x4d8128d04966d817e6772fd6376b5d8d6dd24229, '97'),
+        (0x6a9a2d39e2882126363d3cfa35945dfd18e55edc, '98'),
+        (0xbca1cf24a02950981d4a25d2ea532f2a131010ff, '99'),
+        (0x6b77c6f0326d90ffc73d4fdd0821a5d30aff969b, '100')
+    ) AS t(wallet, name)
+),
+
+-- Tokens launched by these 100 devs in last 7 days
+dev_tokens_7d AS (
+    SELECT
+        c.creator           AS deployer_wallet,
+        c.token             AS token_address
+    FROM four_meme_bnb.tokenmanager2_evt_tokencreate c
+    JOIN dev_wallets d
+        ON c.creator = d.wallet
+    WHERE c.evt_block_time >= NOW() - INTERVAL '7' DAY
+),
+
+-- Total launches per dev in last 7 days
+dev_launches AS (
+    SELECT
+        deployer_wallet,
+        COUNT(DISTINCT token_address)   AS total_launches_7d
+    FROM dev_tokens_7d
+    GROUP BY deployer_wallet
+),
+
+-- KOL buys on those tokens in last 7 days
+kol_buys AS (
+    SELECT DISTINCT
+        k.name                          AS kol_name,
+        k.wallet                        AS kol_wallet,
+        p.token                         AS token_address
+    FROM four_meme_bnb.tokenmanager2_evt_tokenpurchase p
+    JOIN kol_wallets k
+        ON p.account = k.wallet
+    WHERE p.evt_block_time >= NOW() - INTERVAL '7' DAY
+),
+
+-- Match KOL buys to dev tokens only
+kol_dev AS (
+    SELECT
+        dt.deployer_wallet,
+        kb.kol_name,
+        kb.kol_wallet,
+        kb.token_address
+    FROM kol_buys kb
+    JOIN dev_tokens_7d dt
+        ON kb.token_address = dt.token_address
+),
+
+-- Score per dev
+dev_scores AS (
+    SELECT
+        CAST(deployer_wallet AS VARCHAR)        AS deployer_wallet,
+        COUNT(DISTINCT kol_wallet)              AS unique_kols_attracted,
+        COUNT(DISTINCT token_address)           AS tokens_with_kol_buy,
+        COUNT(*)                                AS total_kol_buys,
+        array_agg(DISTINCT kol_name
+            ORDER BY kol_name)                  AS kol_names
+    FROM kol_dev
+    GROUP BY deployer_wallet
+)
+
+SELECT
+    dw.name                                     AS dev_name,
+    ds.deployer_wallet,
+    dl.total_launches_7d,
+    COALESCE(ds.tokens_with_kol_buy, 0)         AS tokens_with_kol_buy,
+    COALESCE(ds.unique_kols_attracted, 0)       AS unique_kols_attracted,
+    COALESCE(ds.total_kol_buys, 0)              AS total_kol_buys,
+    ROUND(
+        1.0 * COALESCE(ds.tokens_with_kol_buy, 0)
+            / dl.total_launches_7d, 3
+    )                                           AS kol_attraction_rate,
+    COALESCE(array_join(ds.kol_names, ', '), '') AS kol_names
+FROM dev_launches dl
+JOIN dev_wallets dw
+    ON dl.deployer_wallet = dw.wallet
+LEFT JOIN dev_scores ds
+    ON CAST(dl.deployer_wallet AS VARCHAR)
+        = ds.deployer_wallet
+ORDER BY
+    kol_attraction_rate DESC,
+    unique_kols_attracted DESC

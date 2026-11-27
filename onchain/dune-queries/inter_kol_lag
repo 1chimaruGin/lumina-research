@@ -1,0 +1,61 @@
+WITH kol_wallets AS (
+    SELECT wallet, name FROM (VALUES
+        (0xbf004bff64725914ee36d03b87d6965b0ced4903, 'A'),
+        (0xfe631cd3c9f7e879f936515265302677805f87b9, 'B'),
+        (0x7a2363a401b2340c7941dd2eeff0196a5078d2e6, 'C'),
+        (0x2ce9d43d1cba6ae31d7f07bfe0098dfa2d833373, 'D'),
+        (0x085111103c78e708199e1779789eefe9529d5d3a, 'E'),
+        (0x176e6378b7c9010f0456bee76ce3039d36dc37c8, 'F'),
+        (0x7e8fb0392542812476d9f2d0d71c01d1fa0776c5, 'G'),
+        (0xa7d4ffc4eca3c71af150ce302560a9d04a1d2b9f, 'H'),
+        (0x077b9981bc8a2ca417cea41861111da63266988b, 'I'),
+        (0x8d5624fa29526c879a1ca7560961e4c5a08089ae, 'J'),
+        (0xa05ec35f7d1eba823cff2ed26aeaed419683742f, 'K'),
+        (0x0cfba30f815e6209bb60480236dad04e00e5c7c9, 'L'),
+        (0xc2c6acd377458010713e733e1b21dd6f670d091c, 'M'),
+        (0x76a280376c5332abbbae1786a73c70116906e757, 'N'),
+        (0x38e47fece3ea323e864c65410f6458c820eaa897, 'O')
+    ) AS t(wallet, name)
+),
+
+-- First buy per KOL per token
+first_buys AS (
+    SELECT
+        k.name                                      AS kol,
+        tp.token,
+        MIN(tp.evt_block_time)                      AS first_buy_time
+    FROM four_meme_bnb.tokenmanager2_evt_tokenpurchase tp
+    INNER JOIN kol_wallets k
+        ON tp.account = k.wallet
+    WHERE tp.evt_block_time >= NOW() - INTERVAL '90' DAY
+    GROUP BY k.name, tp.token
+),
+
+-- Self join to get all KOL pairs on same token
+kol_pairs AS (
+    SELECT
+        a.kol                                       AS kol_first,
+        b.kol                                       AS kol_second,
+        a.token,
+        a.first_buy_time                            AS first_kol_time,
+        b.first_buy_time                            AS second_kol_time,
+        DATE_DIFF('minute', a.first_buy_time, b.first_buy_time) AS lag_minutes
+    FROM first_buys a
+    INNER JOIN first_buys b
+        ON a.token = b.token
+        AND a.kol != b.kol
+        AND a.first_buy_time < b.first_buy_time
+)
+
+SELECT
+    kol_first,
+    kol_second,
+    COUNT(DISTINCT token)                           AS co_buy_tokens,
+    ROUND(AVG(lag_minutes), 1)                      AS avg_lag_minutes,
+    ROUND(MIN(lag_minutes), 1)                      AS min_lag_minutes,
+    APPROX_PERCENTILE(CAST(lag_minutes AS DOUBLE), 0.5)  AS median_lag_minutes,
+    ROUND(MAX(lag_minutes), 1)                      AS max_lag_minutes
+FROM kol_pairs
+GROUP BY kol_first, kol_second
+HAVING COUNT(DISTINCT token) >= 3
+ORDER BY co_buy_tokens DESC, avg_lag_minutes ASC

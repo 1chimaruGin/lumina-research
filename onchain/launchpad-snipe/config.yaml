@@ -1,0 +1,126 @@
+# ══════════════════════════════════════════════════════════════
+#  launchpad-snipe — KOL Mempool Visibility Probe Configuration
+# ══════════════════════════════════════════════════════════════
+#
+# RPC URLs are loaded from .env (QUICKNODE_WSS_URL / QUICKNODE_RPC_URL).
+# You can override them here under the "rpc:" key.
+
+# ── QuickNode RPC (optional override — fallback to .env) ───────
+# rpc:
+#   url: "https://..."
+#   wss_url: "wss://..."
+
+# ── Contracts ──────────────────────────────────────────────────
+# Defaults are already set in code; only override if you need to.
+# contracts:
+#   proxy_manager: "0x5c952063c7fc8610ffdb798152d69f0b9550762b"
+#   aggregator:    "0x1de460f363af910f51726def188f9004276bf4bc"
+
+# ── Watch window after TOKEN_CREATE ───────────────────────────
+watch_seconds: 15
+
+# ── KOL wallet list ────────────────────────────────────────────
+# JSON file in kols.json format: [{address, name, emoji, groups}]
+kols_file: "../kols.json"
+
+# ── Magnetic dev wallet list ───────────────────────────────────
+# JSON file in magnetic_devs.json format: [{address, name, emoji, groups}]
+devs_file: "../magnetic_devs.json"
+
+# ── Logging ────────────────────────────────────────────────────
+logging:
+  probe_file: "probe_hits.csv"
+  timing: true
+
+# ── Execution ──────────────────────────────────────────────────
+execution:
+  # DRY_RUN: sign + log but do NOT broadcast (set false for live)
+  dry_run: true
+
+  # ── Mode ────────────────────────────────────────────────────
+  # auto       = auto-degrade based on KOL gas price (recommended)
+  # front_run  = always try to land before KOL (gas = KOL+2)
+  # fast_copy  = land just after KOL but before copy traders
+  # copy       = just get in, any gas
+  mode: auto
+
+  # Auto-degrade thresholds (only used when mode: auto)
+  front_run_max_gas_gwei: 100  # KOL gas above this → degrade to fast_copy
+  fast_copy_gas_gwei: 60       # gas we pay in fast_copy mode
+  fast_copy_kol_max: 200       # KOL gas above this → degrade to copy
+  copy_gas_gwei: 5             # gas we pay in copy mode
+
+  # ── Trade params ────────────────────────────────────────────
+  trade_amount_bnb: 0.04
+  max_mcap_usd: 6000           # skip if bonding curve mcap > $6000
+  bnb_price_usd: 600
+
+  # ── Decider ─────────────────────────────────────────────────
+  max_ms_after_create: 10000        # skip if KOL buys > 10s after token created
+  multi_kol_size_multiplier: 2.0    # size x2 when 2+ KOLs hit same token
+  daily_budget_bnb: 0.3             # total BNB spend per UTC day
+
+  # ── KOLs that trigger execution ─────────────────────────────
+  # Names must match the "name" field in kols.json
+  kols: ["C", "D"]
+
+  # ── Calldata template ───────────────────────────────────────
+  # Run: python3 tools/decode_calldata.py <tx_hash_from_probe_hits>
+  # Then paste the output here:
+  calldata_template: ""    # e.g. "0x4d819a2a000000...{token_placeholder}..."
+  calldata_token_word: -1  # 0-based word index of the token address slot
+
+# ── Exit System ────────────────────────────────────────────────────────────────
+exit:
+  # Strategy: simple | trailing | progressive_ladder | time_decay
+  strategy: progressive_ladder
+
+  # Gas for exit sells (always minimum — we don't need to race, just fill)
+  sell_gas_gwei: 5
+  sell_gas_limit: 150000
+
+  # Exit immediately when a tracked KOL sells the token
+  kol_sell_exit: true
+
+  # ── Progressive Ladder (default) ─────────────────────────────────────────────
+  # Large early sells lock profit; continuation sells ride the upside.
+  # Advancing SL: break-even after level 1, +50% locked after level 2, trailing after.
+  ladder:
+    levels:
+      - trigger_pct: 50.0    # first TP: price up 50%
+        sell_pct:    20.0    # sell 20% of original tokens
+      - trigger_pct: 100.0   # second TP: price up 100% (2×)
+        sell_pct:    20.0    # sell another 20%
+    continuation_step_pct: 50.0   # after level 2: trigger every additional +50%
+    continuation_sell_pct: 5.0    # sell 5% of original at each continuation level
+    sl_pct:           -40.0        # initial hard stop-loss at -40%
+    sl_to_breakeven:  true         # after level 1: SL advances to break-even
+    sl_to_first_tp:   true         # after level 2: SL locks at +50% (first TP level)
+    trail_pct:        30.0         # trailing stop: 30% below peak (armed after level 2)
+    min_sell_value_bnb: 0.002      # skip sell if proceeds < 0.002 BNB
+    min_remaining_pct: 3.0         # close position if < 3% of original tokens remain
+    max_hold_sec:     90           # hard time-out: exit all after 90s
+
+  # ── Simple ────────────────────────────────────────────────────────────────────
+  simple:
+    tp_pct: 50.0
+    sl_pct: -40.0
+
+  # ── Trailing Stop ─────────────────────────────────────────────────────────────
+  trailing:
+    trail_pct: 30.0   # 30% below peak
+    arm_pct:   20.0   # arm trailing stop after +20%
+    sl_pct:    -40.0  # hard SL before trailing arms
+
+  # ── Time Decay ────────────────────────────────────────────────────────────────
+  time_decay:
+    interval_sec: 10    # sell every 10s
+    sell_pct:     10.0  # 10% of original per sell
+    sl_pct:       -40.0
+
+  # ── Sell Calldata Template ────────────────────────────────────────────────────
+  # Run: python3 tools/decode_calldata.py <sell_tx_hash> --type sell
+  # Then paste output here:
+  sell_template: ""       # hex calldata from a real KOL sell tx
+  sell_token_word:  -1    # 0-based word index of token address in sell calldata
+  sell_amount_word: -1    # 0-based word index of token amount (uint256) in sell calldata

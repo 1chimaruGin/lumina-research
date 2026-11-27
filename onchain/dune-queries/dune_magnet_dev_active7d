@@ -1,0 +1,151 @@
+    -- Same as dune_magnet_dev, but additionally requires the dev to have launched
+    -- AT LEAST ONE token in the last 7 days (i.e. currently active).
+    -- Adds:
+    --   * fourmeme_tokens_7d CTE
+    --   * devs_active_7d CTE (distinct creators in last 7d)
+    --   * total_launches_7d, last_launch_at columns
+    --   * INNER JOIN on devs_active_7d in the final SELECT
+
+    WITH kol_wallets AS (
+        SELECT wallet, name FROM (VALUES
+            (0xbf004bff64725914ee36d03b87d6965b0ced4903, 'A'),
+            (0x7a2363a401b2340c7941dd2eeff0196a5078d2e6, 'C'),
+            (0x2ce9d43d1cba6ae31d7f07bfe0098dfa2d833373, 'D'),
+            (0xfe631cd3c9f7e879f936515265302677805f87b9, 'B'),
+            (0x085111103c78e708199e1779789eefe9529d5d3a, 'E'),
+            (0x176e6378b7c9010f0456bee76ce3039d36dc37c8, 'F'),
+            (0x7e8fb0392542812476d9f2d0d71c01d1fa0776c5, 'G'),
+            (0xa7d4ffc4eca3c71af150ce302560a9d04a1d2b9f, 'H'),
+            (0x077b9981bc8a2ca417cea41861111da63266988b, 'I'),
+            (0x8d5624fa29526c879a1ca7560961e4c5a08089ae, 'J'),
+            (0xa05ec35f7d1eba823cff2ed26aeaed419683742f, 'K'),
+            (0x0cfba30f815e6209bb60480236dad04e00e5c7c9, 'L'),
+            (0xc2c6acd377458010713e733e1b21dd6f670d091c, 'M'),
+            (0x76a280376c5332abbbae1786a73c70116906e757, 'N'),
+            (0x38e47fece3ea323e864c65410f6458c820eaa897, 'O')
+        ) AS t(wallet, name)
+    ),
+
+    fourmeme_tokens_30d AS (
+        SELECT
+            creator         AS deployer_wallet,
+            token           AS token_address
+        FROM four_meme_bnb.tokenmanager2_evt_tokencreate
+        WHERE evt_block_time >= NOW() - INTERVAL '30' DAY
+    ),
+
+    fourmeme_tokens_7d AS (
+        SELECT
+            creator         AS deployer_wallet,
+            token           AS token_address,
+            evt_block_time  AS launched_at
+        FROM four_meme_bnb.tokenmanager2_evt_tokencreate
+        WHERE evt_block_time >= NOW() - INTERVAL '7' DAY
+    ),
+
+    devs_active_7d AS (
+        SELECT
+            deployer_wallet,
+            COUNT(DISTINCT token_address) AS total_launches_7d,
+            MAX(launched_at)              AS last_launch_at
+        FROM fourmeme_tokens_7d
+        GROUP BY deployer_wallet
+    ),
+
+    fourmeme_tokens_all AS (
+        SELECT
+            creator         AS deployer_wallet,
+            token           AS token_address
+        FROM four_meme_bnb.tokenmanager2_evt_tokencreate
+    ),
+
+    graduated AS (
+        SELECT DISTINCT
+            SUBSTR(topic1, 13) AS token_address
+        FROM bnb.logs
+        WHERE
+            block_time >= NOW() - INTERVAL '30' DAY
+            AND contract_address = 0xcA143Ce32Fe78f1f7019d7d551a6402fC5350c73
+            AND topic0 = 0x0d3648bd0f6ba80134a33ba9275ac585d9d315f0ad8355cddefde31afa28d0e9
+
+        UNION
+
+        SELECT DISTINCT
+            SUBSTR(topic2, 13) AS token_address
+        FROM bnb.logs
+        WHERE
+            block_time >= NOW() - INTERVAL '30' DAY
+            AND contract_address = 0xcA143Ce32Fe78f1f7019d7d551a6402fC5350c73
+            AND topic0 = 0x0d3648bd0f6ba80134a33ba9275ac585d9d315f0ad8355cddefde31afa28d0e9
+    ),
+
+    deployer_stats AS (
+        SELECT
+            ft.deployer_wallet,
+            COUNT(DISTINCT ft.token_address)            AS total_launches,
+            COUNT(DISTINCT g.token_address)             AS total_migrations,
+            ROUND(100.0 * COUNT(DISTINCT g.token_address)
+                / COUNT(DISTINCT ft.token_address), 1) AS migration_rate_pct
+        FROM fourmeme_tokens_all ft
+        LEFT JOIN graduated g
+            ON ft.token_address = g.token_address
+        GROUP BY ft.deployer_wallet
+    ),
+
+    kol_buys AS (
+        SELECT DISTINCT
+            k.name                  AS kol_name,
+            k.wallet                AS kol_wallet,
+            p.token                 AS token_address
+        FROM four_meme_bnb.tokenmanager2_evt_tokenpurchase p
+        JOIN kol_wallets k
+            ON p.account = k.wallet
+        WHERE p.evt_block_time >= NOW() - INTERVAL '30' DAY
+    ),
+
+    kol_dev_interactions AS (
+        SELECT
+            kb.kol_name,
+            kb.kol_wallet,
+            ft.deployer_wallet,
+            kb.token_address
+        FROM kol_buys kb
+        JOIN fourmeme_tokens_30d ft
+            ON kb.token_address = ft.token_address
+    ),
+
+    dev_scores AS (
+        SELECT
+            CAST(deployer_wallet AS VARCHAR)        AS deployer_wallet,
+            COUNT(DISTINCT kol_wallet)              AS unique_kols_attracted,
+            COUNT(DISTINCT token_address)           AS tokens_bought_by_kols,
+            COUNT(*)                                AS total_kol_buys,
+            array_agg(DISTINCT kol_name
+                ORDER BY kol_name)                  AS kol_names
+        FROM kol_dev_interactions
+        GROUP BY deployer_wallet
+    )
+
+    SELECT
+        ds.deployer_wallet,
+        ds.unique_kols_attracted,
+        ds.tokens_bought_by_kols,
+        ds.total_kol_buys,
+        array_join(ds.kol_names, ', ')              AS kol_names,
+        st.total_launches,
+        st.total_migrations,
+        st.migration_rate_pct,
+        a7.total_launches_7d,
+        a7.last_launch_at
+    FROM dev_scores ds
+    INNER JOIN devs_active_7d a7
+        ON CAST(ds.deployer_wallet AS VARCHAR)
+            = CAST(a7.deployer_wallet AS VARCHAR)
+    LEFT JOIN deployer_stats st
+        ON CAST(ds.deployer_wallet AS VARCHAR)
+            = CAST(st.deployer_wallet AS VARCHAR)
+    WHERE ds.unique_kols_attracted >= 2
+    ORDER BY
+        ds.tokens_bought_by_kols DESC,
+        ds.unique_kols_attracted DESC
+    LIMIT 500

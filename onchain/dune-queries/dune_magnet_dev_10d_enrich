@@ -1,0 +1,410 @@
+-- Enrich the 251 magnet devs with last-10d activity:
+--   n_launches_10d, n_migrated_10d, migration_rate_pct,
+--   rate_mcap_gt_10k / 20k / 30k / 50k / 100k,
+--   median_peak_mcap, max_peak_mcap, median_entry_mcap,
+--   avg_swaps_per_token, median_secs_to_peak_gt10k.
+-- Sorted by rate_mcap_gt_10k_pct DESC.
+--
+-- Quote token detection (BNB vs USD1) is per-token:
+--   If min(raw_quote_in)/1e18 <= 0.05  -> BNB
+--   else if max(raw_quote_in)/1e18 >= 100 -> USD1
+--   else if BNB-formula peak_mcap_usd >= 500_000 -> USD1
+--   else -> BNB
+-- mcap_usd = (raw_quote_in / raw_tokens_out) * 1e9 * (640 if BNB else 1)
+
+WITH dev_wallets AS (
+    -- Paste the 251 deployer_wallet values from dune_magnet_dev.csv here as
+    -- VALUES (0x...., ...). Truncated for brevity; replace with actual list.
+    SELECT wallet FROM (VALUES
+        (0x1ef832120aa68c650e84df4769c5d9616d914014),
+        (0xaf02ed92699c10b0d70da0d75474dd4b34655689),
+        (0x0f93496909e0f93424a9db8cfa141b1094c9abb3),
+        (0xd71a13f162132231b83647b3dd9cf17198e7c988),
+        (0x6a900ee716a579a6ea984015697de9fbf98989fc),
+        (0x47ae16b879bafb7dd0b91f29e4e8c337fc5d2678),
+        (0x815f173371323a3f8ea9bf15059e91c9577ef7a7),
+        (0x1f4788f67b734a693c474b6156d6729a61d4c46e),
+        (0x57a01234c07902722dca5c7363c4cdde6b059f9d),
+        (0x9e021739174c058a8947182f2659f9639f6ae8d0),
+        (0x7c150d8ff850271f2d07578e8e3b488dca74f588),
+        (0xc694bc91de4b6397abfbabc9d1293c4ffc2f2863),
+        (0xe881f671b1ede86d4a8e3315ce13b77257ec7525),
+        (0x78ea14991fd7c4cb38796a5b4b17ad93081e02b9),
+        (0x8aa9ad83edd1506cd874eefe2b157031a96ce00b),
+        (0xca897a53b7e603d0248adba31fd187525773cf21),
+        (0x78667855f74bbe1e64718a97f33a824fab79ff09),
+        (0x99a6a6e20b5c09c120e8ba14831559d504b4f312),
+        (0x9398bad8d8b09dd54f5103c12146b27874cc1811),
+        (0x3add548bb066046e271c45e427a2dc5bc1cb907f),
+        (0x74f02a82a35a197a4bdca95d8d04e898fc67a5ca),
+        (0x8e634413c6c1155f8cb58bfcbf70c7d00a9cea89),
+        (0x7eaf232fff53499fd3ead3c93924671b149e4837),
+        (0x195eedd642ae54d60343483704bf7c62af5c8419),
+        (0x7bddcafff7e86eacb984a94247d41655277fb22b),
+        (0xde078309d8260fa4caf3baa6852b0561b645b710),
+        (0x1629aaf6a724debcd4fa3b474644435e7afbe892),
+        (0x23a8d81a21f9d99c993ff733085cf1fca8062f83),
+        (0x44a8e81138364637cf8404953f1fd34fbf53696f),
+        (0x2bbfb9485e5a9a507cb0414e246acc3b56210a83),
+        (0x6b77c6f0326d90ffc73d4fdd0821a5d30aff969b),
+        (0x4518dd705579bb43d2629d2425b0551180fccefb),
+        (0x1f6ffc85622304c68340dbaf3f80ddc7bc824de3),
+        (0x3811f2312f1ed66d08c3c30da1775c5629c5cfe7),
+        (0xa415512dbf16889959ee526c758eeafccba26da9),
+        (0x897818328d14e6e87b6513b456c4002eae824503),
+        (0xa03ca4369fb546394feedf03eac3a327346b3fc3),
+        (0x11d43e1c7d9756cf371b7ea4b058039d90bdf295),
+        (0xd8fe5585797bd20f10c77a1dba203184d3f2ccfb),
+        (0x147fc5ee41f3c98d46fe190098b4fc28b66d3018),
+        (0xaa8450f755a8a9bc8b2fb111a11fe2dbc7c59eeb),
+        (0xaf504749bcdcdcf5adeb6bdb734a9366a8f6d561),
+        (0xd975cd7231d069fe00346a457dda8b9326b8136f),
+        (0xd44e17d5daeab4ec126e2c8395758b55f959298b),
+        (0x6031e85c1d95c172fc65930e058bb117f82754cc),
+        (0xdadca49e762abb5c904223d73388eb9dcceba21c),
+        (0x11e78d521bb504d3c6543b6f611b85a70eb77529),
+        (0x92d12d887ad1c6d43957d1cf6cde623c32622151),
+        (0x44038f4fb4f808a091914af0f45297f806b4edc1),
+        (0x567eeb4a2a7e78d2af4de10082151f54c3380fc0),
+        (0x8dbef7eee8c691dc802f8e563112eb3adcbb5b23),
+        (0x9c701dec4120629207b519cfc4fca620b8b7de22),
+        (0xb83ae281cbd1a3eece0fef1a13ca0a5b268e3c81),
+        (0x20753c061a98b2368d51ad9e0d8f0b330e3a5d3f),
+        (0x38d0a7bc7e50632abe2df38e061680455fb89266),
+        (0x0803b4b6cc80771cc0b5e057786a9189be96f348),
+        (0xdf2237114d595e0bf4d35cbcdebcdf43c55c4669),
+        (0xc6826f02a767453fdbf97c819d32d0084ce7fa20),
+        (0x900ff2bcca6f124dc5245a06f6988a79b52c6f84),
+        (0x0e96bb803f3b65066c6aa9e37fae3beb1ba671b8),
+        (0x19b55813e1788d8a282a39a2f5bd66d94bdb56ef),
+        (0x1c1dd142c7cbded1e007e748b0147336e04568f0),
+        (0x8e7affc6b1a79fbc00c52f34f3155d284658414a),
+        (0xfe71d19ee6d7e243c38050ab1e07b57f3b7c2072),
+        (0xab1386acb3db246c8badf8e157fac6076e77632a),
+        (0xba781e8592216bc28f8279b1ff09d9a24ee48705),
+        (0x7387cc027df71526fb539501c36aa6ebab010a1d),
+        (0x2812fcab8046acf310bf5349e0f1d0ac79ac9dbf),
+        (0x5b07b821be4277aea13901d85665f5c445538b37),
+        (0x0cd7aa893e2f84db32cc548c7ab4abb5e825af20),
+        (0x4c740f8e22fc51c2b96fe3460b90758fe6ec61aa),
+        (0x9a2665f396921b1681ad67bf3b361770aa8e4444),
+        (0x170332b75c0859a39bf7288f6cbf0db94bb1f567),
+        (0xc4e921c2fae4554716190988ed0ed13051d93d95),
+        (0x3a87c19862d53c23b55556cbf65b539dac44db4a),
+        (0xba30aefa3a84e40c8ed047b110761ac10d0b4c1c),
+        (0x9056d83d7d8619bd3adc5133e769ffe3ebcebe5d),
+        (0x32b68553255e3525519cc6bf21d4821e4e62d9bd),
+        (0xeeefff8ce2710fa490e0fcb794235e873c252d2e),
+        (0x8d57896fdb11bec4e8be401c9149fe637cc66524),
+        (0x9776ed2bf2b87be85e4e4d86b0503a144eb6c355),
+        (0x65c636df7a6709cac2d7f1b196c9d6b5d00de829),
+        (0xe9bb280bf415b0d973abd64dbfa7a3a63e444cce),
+        (0xb72bf850b044111221bfb398dfb2e12d85c558f6),
+        (0xbf8cab15c97f470e06aae433eb10f72d2ef9b25e),
+        (0x79797058fcfd5939cdd8b9865644cf65d08a2c18),
+        (0xd7828f0aa42c863ef2dabfe01832111ed21034c8),
+        (0x68d1a4f5b0fe50072b5b887b68787cd06d25f129),
+        (0xcb740b35ed6ea1f3308a54f7aa5e8fbd2803cb53),
+        (0x1c5f853b13ceaaa224e7595c2c74491aafefa2cf),
+        (0x44df8ef3b808a6ae1818c22a7266c3eb51535447),
+        (0xfe2aaa63539959eb1f083b0b567da8f6b1c3a8c6),
+        (0xde8a1351607cdd7f6dbae70399cd5919fee4936d),
+        (0xe93baefa2494fea0358d5b14add2487dbe670b55),
+        (0x77e386ce1c01a0f669c02cbe5de649b12c193919),
+        (0xadfce9d91cd52b76819c8d9f71964d51dcb8d263),
+        (0x85efea27e5e0544e1d330900384f31888d066dd4),
+        (0xe9cd52e10cc403f4bbc3eba018c9871bb52dbbaa),
+        (0x8aa39a84d9e1ffe7df5af1d229097cf33a69b2cd),
+        (0x21811109bef8dbc0e18c5c0724fa5de903c8fae4),
+        (0x38f0e0bba942f73b972a63f7bf8758f5f0c596b1),
+        (0x620f4fccd2c14f801713e57e5c654ddcf251094f),
+        (0x9ec33ea0c4b118618198d3f323c49f6ea47ee868),
+        (0xf1957e1cbf238e7ede0808cdc23774769984ea9b),
+        (0xe5a787ef6aa5ed67ba50d3e76fe7fd1bc63fed4f),
+        (0x66478ab5b1661c797f7eec67e63eff93260afafc),
+        (0xe5e8bb45281227ecfcacf14323f3eca64d8b662d),
+        (0xa83b73f5644cde337b61da79589f10ea15548811),
+        (0xd4162a2785ea7721f7232cc2b6d7566bac51d361),
+        (0x6ce58d1fa9c7b1d8ea29245bf9cb19dd1250f408),
+        (0x9f9f506abd3d1a0cc69b1f3062ecda61766e5e9b),
+        (0x35856caa72bfac8f73b17c047a3d0410997dc47e),
+        (0xa39318c954804a0dfdc8d772a279ad8c2ddce4cf),
+        (0x809f1fce844958b29a21c626cd9fc7bdaa7c059f),
+        (0x9a99671f24c402c2abb5c753e96dc68a7c85edb6),
+        (0xae378c0ead2fd57ea625c11bba8b1b9f801ff592),
+        (0xf77011e5c66815fafed85b8b19e85e45611ed7a5),
+        (0xdf0467c49c1e1d3dc6744c459976c99eeed72c9f),
+        (0xb31e40f9f0fc4566e2e0e6fd128f2282e833b898),
+        (0x026a54ea1a86046f4797148b52cfe1c7280fd632),
+        (0xb9dfca5a3aafd1ac5611319cbd89a043864a303d),
+        (0x7c57d5632abe5027950f49c4619563dd068db1e7),
+        (0xf248fc80a4d3da6125c81c18e31244eeaa189308),
+        (0xdae8457e2954e32998d01be37ccee1878e937d48),
+        (0x3269f3cccc877e6f1f9ca671e5a735345dee4940),
+        (0xd5a53789bbf3226af70d6337ebc7c091e27efca6),
+        (0x6e56717e9c01c51afe717026eb0fe983042da570),
+        (0x30fb10fdb3b99054524a9ea5ce1d5d5da823d277),
+        (0x9a19dd26cddbcc042abcd7704211fc11236ce0b3),
+        (0x7eb196384c5dfd9515841636fad826603f1b8e84),
+        (0xf48490bf501a83abaf7406c6196a288f31c19a41),
+        (0x779252ee0ea7e75e5df44e603f244f5b1d6fb4f0),
+        (0xbfc2bbbde545971a16e9e84e367654518afc2871),
+        (0xad715725f39f8738cfae60e1006a929fcad43c30),
+        (0x8c2ea65ee3922a66d8efbe0afc3a7e5a75c15cc7),
+        (0xac0ca59b4afe2082e0a2a2b3d96e154b364a3ea4),
+        (0xee191858b3f5846ebaf31fbafaa484222c92b45d),
+        (0x56e046ed28e9ed206ce9b18eccef6be965453013),
+        (0x2b34e20163bee7e65be8c37ab8bce522fc54b3ea),
+        (0x064bc046a5c630b932eab7025999493cf4a0be09),
+        (0xd2225bcf148a613a4c31b8477fd7cd9bdca6f220),
+        (0xcf8864a5526584fb51b65e4ea72cc320f9999999),
+        (0x0461dd279e934623970b730b4cc603e8deaf52ac),
+        (0x8902ea575540b7d10a1fa2bf00bcec9f0f0db4ca),
+        (0x1be0ab63359f49226210c90be88d6165975c0f05),
+        (0xa07c0ba78be732348a64fa264cf8026e79bab3d5),
+        (0x66a198302446188cfe12056470e980768734594a),
+        (0x00b34a5647867e9542d73bb84db9aad73b5e8ba8),
+        (0x7f48bdce5ab555a32a99f38e79a101805ba14e77),
+        (0x5dde05dccd76ef5d5dcdd21d3632517e34ba71a5),
+        (0x12efc7a10b82a2aa2654d4a16476880e180560a6),
+        (0xad2c66fb3c7af610d4db7dd97d883c8ad9700c34),
+        (0xf72616b83f0be7973496a62dd8630a9847f77dc2),
+        (0x17d55494d1c04cc4ebebe64f41b6b02ca7e52fdf),
+        (0xf84a59f13adcb9576876436c458519c15ca5dcab),
+        (0x60a05ab5705ef7530bd32bce4993121af63235e9),
+        (0x8d198129cedf16d2ee5ab476b789c51158def1e7),
+        (0x1596a456fc3cfbcb24a7de6049d05de44676dfe2),
+        (0xac2722ab173142eaf33adeb78e79cb31db0e2a96),
+        (0x9c7acd0ecb80d37d90cf3ff7b4b4569cc8ea0815),
+        (0xc7a8eb38b819608d37e38135e96675442de3b6b1),
+        (0xb96d72be103e82963907dda83d466ac8d0839898),
+        (0x4baf9c8c289a59f26b9136726a49777956cc4328),
+        (0x3338ac5ce491d0eb015c4520baf21e42fe22027c),
+        (0x71bb70d482f53af54f29ef0720ee03acf1f68409),
+        (0x08591897f4efb2e438ec38e9dc7a95c0697240f4),
+        (0xa37062d5ad23fca7d41ad83137a9c438ae21349a),
+        (0xcecfc0f674525903f99890fdd6d7e9052f7045a6),
+        (0x39a0e0b276f14e9bc1f8d00603ee3c0669c54538),
+        (0x2eb95f4e2525c446b7ad6cf2def792f5069e0e04),
+        (0x28d708d9f6beaff856c689973d1b7d453bf6fc41),
+        (0x6c8ab6bd67d4df8d131e952edcb00b7e77183b60),
+        (0xca5270f7656c0106e1f6217911af0187ca429cf0),
+        (0x5eb7cc9dc8813b1a2a22e7425069f7583916a1ee),
+        (0xef69c152daeeda497141269eab8100dd8bd98b37),
+        (0x5562a409a6dca815723e2ba0716afffc843ddd3f),
+        (0x1df3c403319e3a8c9b8a7f7476a33bb5224ce6c2),
+        (0x7afef28b233ad396528b278073ce61e425e1a836),
+        (0x14dec1eb8598cee77b5104cf94521b5964fdb052),
+        (0xce4375694d48710f72439c191fb874e2de1f4059),
+        (0xa921da481fd9dafbd69c3ce1bfea3244ec250242),
+        (0x9a58aabb1a2bc9518ece97008829e84fac55a98e),
+        (0xd466df04fd0dec5fa9a3c44442589626bb7f6c7b),
+        (0x7288e71a1a2e2d29db2e820ad11c7609d5a8ab47),
+        (0xc9a4b2390f1cb6acce46f6e69cbcfccbffe4bf68),
+        (0x7b7d5ae239b163c11072120293b710343260d7f6),
+        (0xa076422a3731930180576286c896574117df0451),
+        (0xeeda0ffe4de5f0940fcd2a379cda22a720c15088),
+        (0x77f856e06c98d01e8a397adc3dd9e6b92aef389b),
+        (0x1ab7857bb9593abdd922061955e9a16a5c201226),
+        (0x651ef4ea3df7b048ca4d86fd572757866c69c567),
+        (0xec905aafeee844118f5859165e2fe9fd1d3a773f),
+        (0x5e1955ea2f4f558a59447120d933aa4bac6f7ed1),
+        (0x519165267ce5a83e085b9d6b2630136012384d48),
+        (0xde1ed485022549d87aec85fe08107682322f1dab),
+        (0x7adb6a9a06cbe3ca78df845dbbe32d2a3312a034),
+        (0x02f1745740dcb7013b122175611c1adbacceedd7),
+        (0x693cf0994009ea1db6cfe575212f82cc71c7bee9),
+        (0xd62f7bcd1a47e2492784d91605a6b5bcb9cd6ec0),
+        (0x7eafc3a70a5b76a33fa732e69565df3269d77a08),
+        (0x0aeda175d27d2208092a01aab9fbfb2da7d72b32),
+        (0x9ca0eb65c2d52f37240eb1aa3ce3b91256a10492),
+        (0x4f0f84abd0b2d8a7ae5e252fb96e07946dbbb1a4),
+        (0x6290ae112a751d49b92585a359efae1111a394a2),
+        (0x8b70c3021ddb295cab6359d0fc9442612265b4d6),
+        (0x9cf876ad961ee6d5b1cbe0750553e32c36514b3f),
+        (0xe5bf23efa539c7cf61893a2f4faf59325bcb3eb6),
+        (0xc5657457381cda66de0f680cb6b08fab5e545399),
+        (0x3c49dfeea82af7d018630cdb93dee058cd763517),
+        (0xf30d279b9164f9a4d878095f8ddd7e01c2b38756),
+        (0x60b6178615bd44737a37c116f460a4cf4be9088e),
+        (0x5cb7a8253e684371a94759de8c092341ff67297d),
+        (0xe8f7086da5a21e21641d3028abb1a21a5cc7063b),
+        (0x22d683a85e8d9ad60dc7ec7a9ebf1d2846fd8cdc),
+        (0x2a1a73e5cdff62d00b67a34cd3efa7a029999999),
+        (0x7fe9ec27e0aece0ac75212e0b495e5ccaa912489),
+        (0x46236a032136f7ea941f12aab031b1df726c7d70),
+        (0x492cba689a5560e98008c4d032a139f5c0d1ff6e),
+        (0x601815b6d01978bac27c13e2c8530aa362866676),
+        (0x6baaaf2082816d59c712b7061ec2209f337cecba),
+        (0x3c47b1abe7f2f4b8df49d5a1afdec439043cc31b),
+        (0x614887b6a5edb104d817cfed586c95623ada16b6),
+        (0x096a25b69c2e01e7e386941e9f45663dcb72f4bb),
+        (0x91c2921ff3a47e92645b64e5d7af8e342b8745a8),
+        (0xf444cc429600d07f732cef21e23b96f466186111),
+        (0x33c75e8d8249d49ec6f7eff22cdf8c518e2a4cc9),
+        (0x47b64fb26c685d35ba313b9c6c8182c8461158d5),
+        (0x7c11062d8d248902b381b2eaa9be9977d6ec346f),
+        (0x4d0bdadd59db1030985c0ec9121c0df41d7cbc9d),
+        (0x9b848527ea2591f8633c069aff70500da3443fc3),
+        (0x0ffed0a197581d4132fcd5e2c64630e3e5cd0e59),
+        (0xcce699888aa4645f372d20982db62b4efa9fe75e),
+        (0xba4ec126b0f354f4a796df7c6df932a77c0463d7),
+        (0x271c01063f1c978dbacc45b54ba4403c97b0d675),
+        (0x4b407dbaa03af4c2c37ff59436e5df7231416068),
+        (0x681803747110574a45fe64ed5e66f6f51e6fb1a3),
+        (0x96d230cc2b4e0cfc05d46d21e9ef21e60f343f7c),
+        (0xad303ab2247b48f12cf510e6284e3387f9951720),
+        (0x4cc25be32326573b3a3c2ae58d91fda663b0b0a7),
+        (0x54e8993ffa39026bf292398535925b0a43bb55a7),
+        (0x634a2c4fd3ec39ba79ca4af59227865e8ee9d9f1),
+        (0x4518bd4fdaab00f6c553cf3b0a0e454af2b96072),
+        (0x51453e82e0a676e3baa4407d8eb8fbdf015e4057),
+        (0x89602d3e4890e6dfd57a425ace6e35a922790a97),
+        (0x67b12d6ec2ee6fed24d71a2c22ddd51042e344a3),
+        (0x1312dd47513854854a4a3345c8d2ea123483b508),
+        (0x4bc53d9c07df9846525e5f38a1dd0e690c3fa377),
+        (0xd6e10e5d7967c5eacb716b3e8a7fd7f6367d18ab),
+        (0x1ecf2d420a1cac9676520043488b9952b10db58f),
+        (0x9f89a65b68fbea89e2fab4faa65104c0ff3b09f0),
+        (0xc158fbf70942ec212a4caba1b71d97b0abe021ee)
+    ) AS t(wallet)
+),
+
+-- Step 1: tokens launched by our devs in last 10 days
+dev_tokens_10d AS (
+    SELECT
+        c.creator       AS deployer_wallet,
+        c.token         AS token_address,
+        c.evt_block_number AS create_block,
+        c.evt_block_time   AS create_ts
+    FROM four_meme_bnb.tokenmanager2_evt_tokencreate c
+    JOIN dev_wallets d ON c.creator = d.wallet
+    WHERE c.evt_block_time >= NOW() - INTERVAL '10' DAY
+),
+
+-- Step 2: collect all purchase + sale events for those tokens
+token_swaps AS (
+    SELECT
+        t.token_address,
+        t.deployer_wallet,
+        t.create_block,
+        p.evt_block_number AS block,
+        CAST(p.quoteAmount AS DOUBLE) / 1e18  AS quote_in,
+        CAST(p.tokenAmount AS DOUBLE) / 1e18  AS tokens_out,
+        CAST(p.quoteAmount AS DOUBLE) / NULLIF(CAST(p.tokenAmount AS DOUBLE),0) * 1e9 AS mcap_native_per_supply
+    FROM four_meme_bnb.tokenmanager2_evt_tokenpurchase p
+    JOIN dev_tokens_10d t ON p.token = t.token_address
+    UNION ALL
+    SELECT
+        t.token_address,
+        t.deployer_wallet,
+        t.create_block,
+        s.evt_block_number AS block,
+        CAST(s.quoteAmount AS DOUBLE) / 1e18  AS quote_in,
+        CAST(s.tokenAmount AS DOUBLE) / 1e18  AS tokens_out,
+        CAST(s.quoteAmount AS DOUBLE) / NULLIF(CAST(s.tokenAmount AS DOUBLE),0) * 1e9 AS mcap_native_per_supply
+    FROM four_meme_bnb.tokenmanager2_evt_tokensale s
+    JOIN dev_tokens_10d t ON s.token = t.token_address
+),
+
+-- Step 3: per-token min/max quote_in for BNB vs USD1 detection
+token_quote_stats AS (
+    SELECT
+        token_address,
+        deployer_wallet,
+        create_block,
+        MIN(quote_in)                                AS min_quote_in,
+        MAX(quote_in)                                AS max_quote_in,
+        MAX(mcap_native_per_supply)                  AS peak_mcap_native,
+        COUNT(*)                                     AS n_events,
+        MIN(block)                                   AS first_swap_block
+    FROM token_swaps
+    WHERE tokens_out > 0
+    GROUP BY token_address, deployer_wallet, create_block
+),
+
+-- Step 4: peak_mcap in USD (quote-aware)
+-- DuneSQL doesn't support FILTER + window in one shot above; simplify peak block via subquery
+token_peak AS (
+    SELECT
+        ts.token_address,
+        ts.deployer_wallet,
+        ts.create_block,
+        ts.n_events,
+        ts.min_quote_in,
+        ts.max_quote_in,
+        ts.peak_mcap_native,
+        -- BNB if any single quote <= 0.05 BNB, USD1 if max >= 100, else BNB-fallback w/ 500k flip
+        CASE
+          WHEN ts.min_quote_in <= 0.05 THEN 'BNB'
+          WHEN ts.max_quote_in >= 100   THEN 'USD1'
+          WHEN ts.peak_mcap_native * 640 >= 500000 THEN 'USD1'
+          ELSE 'BNB'
+        END AS quote_kind,
+        CASE
+          WHEN ts.min_quote_in <= 0.05 THEN ts.peak_mcap_native * 640
+          WHEN ts.max_quote_in >= 100   THEN ts.peak_mcap_native
+          WHEN ts.peak_mcap_native * 640 >= 500000 THEN ts.peak_mcap_native
+          ELSE ts.peak_mcap_native * 640
+        END AS peak_mcap_usd
+    FROM token_quote_stats ts
+),
+
+-- Step 5: PCS V2 PairCreated for migration check
+graduated_10d AS (
+    SELECT DISTINCT SUBSTR(topic1, 13) AS token_address
+    FROM bnb.logs
+    WHERE block_time >= NOW() - INTERVAL '10' DAY
+      AND contract_address = 0xcA143Ce32Fe78f1f7019d7d551a6402fC5350c73
+      AND topic0 = 0x0d3648bd0f6ba80134a33ba9275ac585d9d315f0ad8355cddefde31afa28d0e9
+    UNION
+    SELECT DISTINCT SUBSTR(topic2, 13) AS token_address
+    FROM bnb.logs
+    WHERE block_time >= NOW() - INTERVAL '10' DAY
+      AND contract_address = 0xcA143Ce32Fe78f1f7019d7d551a6402fC5350c73
+      AND topic0 = 0x0d3648bd0f6ba80134a33ba9275ac585d9d315f0ad8355cddefde31afa28d0e9
+),
+
+-- Step 6: per-dev aggregation
+dev_agg AS (
+    SELECT
+        dt.deployer_wallet,
+        COUNT(DISTINCT dt.token_address)                                       AS n_launches_10d,
+        COUNT(DISTINCT CASE WHEN g.token_address IS NOT NULL
+                            THEN dt.token_address END)                         AS n_migrated_10d,
+        ROUND(100.0 * SUM(CASE WHEN tp.peak_mcap_usd >= 10000  THEN 1 ELSE 0 END)
+                    / NULLIF(COUNT(DISTINCT dt.token_address), 0), 2)          AS rate_mcap_gt_10k_pct,
+        ROUND(100.0 * SUM(CASE WHEN tp.peak_mcap_usd >= 20000  THEN 1 ELSE 0 END)
+                    / NULLIF(COUNT(DISTINCT dt.token_address), 0), 2)          AS rate_mcap_gt_20k_pct,
+        ROUND(100.0 * SUM(CASE WHEN tp.peak_mcap_usd >= 30000  THEN 1 ELSE 0 END)
+                    / NULLIF(COUNT(DISTINCT dt.token_address), 0), 2)          AS rate_mcap_gt_30k_pct,
+        ROUND(100.0 * SUM(CASE WHEN tp.peak_mcap_usd >= 50000  THEN 1 ELSE 0 END)
+                    / NULLIF(COUNT(DISTINCT dt.token_address), 0), 2)          AS rate_mcap_gt_50k_pct,
+        ROUND(100.0 * SUM(CASE WHEN tp.peak_mcap_usd >= 100000 THEN 1 ELSE 0 END)
+                    / NULLIF(COUNT(DISTINCT dt.token_address), 0), 2)          AS rate_mcap_gt_100k_pct,
+        APPROX_PERCENTILE(tp.peak_mcap_usd, 0.5)                               AS median_peak_mcap,
+        MAX(tp.peak_mcap_usd)                                                  AS max_peak_mcap,
+        AVG(tp.n_events)                                                       AS avg_swaps_per_token
+    FROM dev_tokens_10d dt
+    LEFT JOIN token_peak    tp ON dt.token_address = tp.token_address
+    LEFT JOIN graduated_10d g  ON dt.token_address = g.token_address
+    GROUP BY dt.deployer_wallet
+)
+
+SELECT
+    dw.wallet                                              AS deployer_wallet,
+    COALESCE(a.n_launches_10d, 0)                          AS n_launches_10d,
+    COALESCE(a.n_migrated_10d, 0)                          AS n_migrated_10d,
+    ROUND(100.0 * COALESCE(a.n_migrated_10d, 0)
+                / NULLIF(a.n_launches_10d, 0), 2)          AS migration_rate_pct,
+    COALESCE(a.rate_mcap_gt_10k_pct,  0)                   AS rate_mcap_gt_10k_pct,
+    COALESCE(a.rate_mcap_gt_20k_pct,  0)                   AS rate_mcap_gt_20k_pct,
+    COALESCE(a.rate_mcap_gt_30k_pct,  0)                   AS rate_mcap_gt_30k_pct,
+    COALESCE(a.rate_mcap_gt_50k_pct,  0)                   AS rate_mcap_gt_50k_pct,
+    COALESCE(a.rate_mcap_gt_100k_pct, 0)                   AS rate_mcap_gt_100k_pct,
+    ROUND(COALESCE(a.median_peak_mcap, 0), 0)              AS median_peak_mcap,
+    ROUND(COALESCE(a.max_peak_mcap,    0), 0)              AS max_peak_mcap,
+    ROUND(COALESCE(a.avg_swaps_per_token, 0), 1)           AS avg_swaps_per_token
+FROM dev_wallets dw
+LEFT JOIN dev_agg a ON dw.wallet = a.deployer_wallet
+ORDER BY rate_mcap_gt_10k_pct DESC, n_launches_10d DESC

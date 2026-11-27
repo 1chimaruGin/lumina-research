@@ -1,0 +1,517 @@
+{
+  "devs": {
+    "0x54e8993ffa39026bf292398535925b0a43bb55a7": {
+      "tier": "A_elite",
+      "mig_pct": 100.0,
+      "n_tokens": 4,
+      "n_migrated": 4
+    },
+    "0xf38675e9b032ea4f311f5e54279cfc0f9d83fab5": {
+      "tier": "A_elite",
+      "mig_pct": 100.0,
+      "n_tokens": 3,
+      "n_migrated": 3
+    },
+    "0xd6eb9297dac3f676185da426e363f464f75c444b": {
+      "tier": "A_elite",
+      "mig_pct": 100.0,
+      "n_tokens": 3,
+      "n_migrated": 3
+    },
+    "0xd0ae0c98c7f88c6b2fa47753e5e2cb0bbba58bc5": {
+      "tier": "A_elite",
+      "mig_pct": 100.0,
+      "n_tokens": 3,
+      "n_migrated": 3
+    },
+    "0x9120ffff79dce78a8120cf68932b7574428813d9": {
+      "tier": "A_elite",
+      "mig_pct": 100.0,
+      "n_tokens": 4,
+      "n_migrated": 4
+    },
+    "0x8d9db85b533fb68ce1f2021cf3eb12a7d5b20e9d": {
+      "tier": "A_elite",
+      "mig_pct": 100.0,
+      "n_tokens": 4,
+      "n_migrated": 4
+    },
+    "0x2fe1e2d0d02b12aa16e1cad686202c981d029907": {
+      "tier": "A_elite",
+      "mig_pct": 100.0,
+      "n_tokens": 3,
+      "n_migrated": 3
+    },
+    "0x33c33fe80513116e7a175cddbeeda9c68b4b2187": {
+      "tier": "A_elite",
+      "mig_pct": 100.0,
+      "n_tokens": 5,
+      "n_migrated": 5
+    },
+    "0x4d4242f99ca13327ca901b93b994f39a8882dc3f": {
+      "tier": "A_elite",
+      "mig_pct": 100.0,
+      "n_tokens": 9,
+      "n_migrated": 9
+    },
+    "0x4fcd13c59855e592dcb6dca4dc9d63851a9713ff": {
+      "tier": "A_elite",
+      "mig_pct": 100.0,
+      "n_tokens": 4,
+      "n_migrated": 4
+    },
+    "0x647e8f46c8a530d862160ab05335b1c6bb5f9525": {
+      "tier": "A_elite",
+      "mig_pct": 100.0,
+      "n_tokens": 3,
+      "n_migrated": 3
+    },
+    "0xdee2a92b587e7747110820535eccd2c20a359248": {
+      "tier": "A_elite",
+      "mig_pct": 90.0,
+      "n_tokens": 10,
+      "n_migrated": 9
+    },
+    "0x04188c6b65b0475f83b45212f8f5ab0c4151ae69": {
+      "tier": "A_elite",
+      "mig_pct": 85.71,
+      "n_tokens": 7,
+      "n_migrated": 6
+    },
+    "0x75fbca9d37827173211ae49b3444c2e8eb89be01": {
+      "tier": "A_elite",
+      "mig_pct": 83.33,
+      "n_tokens": 6,
+      "n_migrated": 5
+    },
+    "0x00532dbe2eda863243e5bd848fd406a299210d54": {
+      "tier": "A_elite",
+      "mig_pct": 75.0,
+      "n_tokens": 4,
+      "n_migrated": 3
+    },
+    "0xec5fe5002edf90398fed079c8531017516c2ac40": {
+      "tier": "A_elite",
+      "mig_pct": 75.0,
+      "n_tokens": 4,
+      "n_migrated": 3
+    },
+    "0xd2ceff23bafd559f6ba090d50a75bde579cf0402": {
+      "tier": "A_elite",
+      "mig_pct": 75.0,
+      "n_tokens": 4,
+      "n_migrated": 3
+    },
+    "0x92daee13d6a20951353627587228bd284805cbff": {
+      "tier": "A_elite",
+      "mig_pct": 75.0,
+      "n_tokens": 4,
+      "n_migrated": 3
+    },
+    "0x61d10564156f844e65e673d8fb4c63314cd8f18f": {
+      "tier": "A_elite",
+      "mig_pct": 75.0,
+      "n_tokens": 4,
+      "n_migrated": 3
+    },
+    "0x05f04a08df246ce66d04b718c343f7190fe0848c": {
+      "tier": "A_elite",
+      "mig_pct": 71.43,
+      "n_tokens": 7,
+      "n_migrated": 5
+    },
+    "0xc5b9c0ea490c30ab99fd3effcf87176f76c59cca": {
+      "tier": "A_elite",
+      "mig_pct": 66.67,
+      "n_tokens": 6,
+      "n_migrated": 4
+    },
+    "0x961481bc53b23c832f25f8d912b5c47519a4b969": {
+      "tier": "A_elite",
+      "mig_pct": 66.67,
+      "n_tokens": 6,
+      "n_migrated": 4
+    },
+    "0x68112126102eddab3d731f373fb0d027aad66c78": {
+      "tier": "A_elite",
+      "mig_pct": 66.67,
+      "n_tokens": 6,
+      "n_migrated": 4
+    },
+    "0xfe80dd2983c49684e71249d6eaf6a1cc724402da": {
+      "tier": "A_elite",
+      "mig_pct": 63.64,
+      "n_tokens": 11,
+      "n_migrated": 7
+    },
+    "0x8d31ca758ffe8bae066f994a501055672d70bfc8": {
+      "tier": "A_elite",
+      "mig_pct": 62.5,
+      "n_tokens": 8,
+      "n_migrated": 5
+    },
+    "0x01b13759cdb6616a40b1436e130775f3f4f66f1d": {
+      "tier": "A_elite",
+      "mig_pct": 60.0,
+      "n_tokens": 5,
+      "n_migrated": 3
+    },
+    "0x689733e47745a77004bedeb8d61a00357087f2a6": {
+      "tier": "A_elite",
+      "mig_pct": 60.0,
+      "n_tokens": 5,
+      "n_migrated": 3
+    },
+    "0xcad4a8cf64974ae2101c1f3df65ee19c99eeafa8": {
+      "tier": "A_elite",
+      "mig_pct": 60.0,
+      "n_tokens": 5,
+      "n_migrated": 3
+    },
+    "0x810a1f80663f71c99dd955f51349e650650097c3": {
+      "tier": "A_elite",
+      "mig_pct": 60.0,
+      "n_tokens": 5,
+      "n_migrated": 3
+    },
+    "0x743b9f2019349779f3368b3dc59ae29592c51318": {
+      "tier": "A_elite",
+      "mig_pct": 60.0,
+      "n_tokens": 5,
+      "n_migrated": 3
+    },
+    "0x91965fb28589a5bbfe8690bac75d712fa70a2716": {
+      "tier": "A_elite",
+      "mig_pct": 60.0,
+      "n_tokens": 5,
+      "n_migrated": 3
+    },
+    "0xe937976c1dbfbda5468e0cd8b003b3669dd7eecc": {
+      "tier": "A_elite",
+      "mig_pct": 57.14,
+      "n_tokens": 7,
+      "n_migrated": 4
+    },
+    "0x60c8affb9317371d45886391dc0e4b1cf004d945": {
+      "tier": "A_elite",
+      "mig_pct": 50.0,
+      "n_tokens": 6,
+      "n_migrated": 3
+    },
+    "0x502050630148b7de37fef05a0e69dd6d0e7e9393": {
+      "tier": "A_elite",
+      "mig_pct": 50.0,
+      "n_tokens": 6,
+      "n_migrated": 3
+    },
+    "0xdb0559ecfdbacc8e4671585f113195fd46adb6d6": {
+      "tier": "A_elite",
+      "mig_pct": 50.0,
+      "n_tokens": 6,
+      "n_migrated": 3
+    },
+    "0x9fff6a32a28fa0b8f65c5a8d7590d1a4514a0262": {
+      "tier": "A_elite",
+      "mig_pct": 50.0,
+      "n_tokens": 8,
+      "n_migrated": 4
+    },
+    "0xfbc16031992deb034bd79e81669dd3f8592dea8d": {
+      "tier": "A_elite",
+      "mig_pct": 50.0,
+      "n_tokens": 20,
+      "n_migrated": 10
+    },
+    "0x611379fcf82954e73ea5f9cac0d77f96fc639fb3": {
+      "tier": "A_elite",
+      "mig_pct": 42.86,
+      "n_tokens": 7,
+      "n_migrated": 3
+    },
+    "0xe7ec37ffe84a6861abfc1ce699029991f0a923da": {
+      "tier": "A_elite",
+      "mig_pct": 42.86,
+      "n_tokens": 7,
+      "n_migrated": 3
+    },
+    "0x8a4050efada1ac7556e8b000f3dde8650e1f35e9": {
+      "tier": "A_elite",
+      "mig_pct": 42.86,
+      "n_tokens": 14,
+      "n_migrated": 6
+    },
+    "0x75c35654783c75fed73b531b265858be33d75191": {
+      "tier": "A_elite",
+      "mig_pct": 40.62,
+      "n_tokens": 32,
+      "n_migrated": 13
+    },
+    "0xa259a073e0ece6d52678ed1ae5fd89ed40270acd": {
+      "tier": "A_elite",
+      "mig_pct": 38.1,
+      "n_tokens": 21,
+      "n_migrated": 8
+    },
+    "0x0cd9eab30b752408daac3d899fb3af1f4f551bfb": {
+      "tier": "A_elite",
+      "mig_pct": 37.5,
+      "n_tokens": 8,
+      "n_migrated": 3
+    },
+    "0xb7e9e5b8efb9ae8262ebad72b22427d47afe03fc": {
+      "tier": "A_elite",
+      "mig_pct": 37.5,
+      "n_tokens": 8,
+      "n_migrated": 3
+    },
+    "0xde06e48c2db788853fe2b15cf93b116e904b5567": {
+      "tier": "A_elite",
+      "mig_pct": 37.5,
+      "n_tokens": 8,
+      "n_migrated": 3
+    },
+    "0x3c0a9e8c8dc76bcfee183aea731edceabf810eb6": {
+      "tier": "A_elite",
+      "mig_pct": 37.5,
+      "n_tokens": 8,
+      "n_migrated": 3
+    },
+    "0xfa12db876eaff9733e30b8af0d5d558061f8e776": {
+      "tier": "A_elite",
+      "mig_pct": 37.5,
+      "n_tokens": 8,
+      "n_migrated": 3
+    },
+    "0x1215b55b37e3f2a0eb0c615f1333bccdb05ee2db": {
+      "tier": "A_elite",
+      "mig_pct": 37.5,
+      "n_tokens": 8,
+      "n_migrated": 3
+    },
+    "0xee677885912a0575a8eae6557217bea258ea009a": {
+      "tier": "A_elite",
+      "mig_pct": 35.71,
+      "n_tokens": 14,
+      "n_migrated": 5
+    },
+    "0x1a54c8fdf2297cf363b398c42f1866630ac56f74": {
+      "tier": "A_elite",
+      "mig_pct": 33.33,
+      "n_tokens": 9,
+      "n_migrated": 3
+    },
+    "0xdc27a66fb65836cb440576d5d4e7e7815f6aafe8": {
+      "tier": "A_elite",
+      "mig_pct": 33.33,
+      "n_tokens": 9,
+      "n_migrated": 3
+    },
+    "0x0b2e3586ccfb6686732227197eed093f266370cd": {
+      "tier": "A_elite",
+      "mig_pct": 33.33,
+      "n_tokens": 9,
+      "n_migrated": 3
+    },
+    "0xa6c0501cb2b3864338f75bb4bf2932390f98ceb3": {
+      "tier": "A_elite",
+      "mig_pct": 33.33,
+      "n_tokens": 9,
+      "n_migrated": 3
+    },
+    "0x05b07bd72b322e79b9617c2009a509d681863636": {
+      "tier": "A_elite",
+      "mig_pct": 30.0,
+      "n_tokens": 10,
+      "n_migrated": 3
+    },
+    "0x91dcbf79752e7c72c2456e27d526ca44f71da100": {
+      "tier": "A_elite",
+      "mig_pct": 30.0,
+      "n_tokens": 10,
+      "n_migrated": 3
+    },
+    "0xf3691e7c1ff1dd55e44efd185332d9bff5d19738": {
+      "tier": "A_elite",
+      "mig_pct": 27.27,
+      "n_tokens": 11,
+      "n_migrated": 3
+    },
+    "0xbbfa49ca576645e2400b0cde72cdd80e9a1d9adb": {
+      "tier": "A_elite",
+      "mig_pct": 26.32,
+      "n_tokens": 19,
+      "n_migrated": 5
+    },
+    "0x500e07c4382612acf9caa0e728d99bccb1ce3bd9": {
+      "tier": "A_elite",
+      "mig_pct": 26.09,
+      "n_tokens": 23,
+      "n_migrated": 6
+    },
+    "0x21d88e58e833ef31237f939effc0c33b4b0cf8ff": {
+      "tier": "A_elite",
+      "mig_pct": 25.0,
+      "n_tokens": 12,
+      "n_migrated": 3
+    },
+    "0x7097dacbf96e32e01a6c80938cb75f6b8e44db38": {
+      "tier": "A_elite",
+      "mig_pct": 23.53,
+      "n_tokens": 17,
+      "n_migrated": 4
+    },
+    "0xc49511d31f75380980fac087562042c170f3481c": {
+      "tier": "A_elite",
+      "mig_pct": 23.08,
+      "n_tokens": 13,
+      "n_migrated": 3
+    },
+    "0x156a03fedd1236f0c4e2d1f83802df7dd4dd0b6d": {
+      "tier": "A_elite",
+      "mig_pct": 21.74,
+      "n_tokens": 23,
+      "n_migrated": 5
+    },
+    "0xb4ac818af62870bbc327f454fd3c1d8f9c4491f5": {
+      "tier": "A_elite",
+      "mig_pct": 20.0,
+      "n_tokens": 20,
+      "n_migrated": 4
+    },
+    "0x09554a054edb1a0a1cecaf8e29546e2f0088bbe0": {
+      "tier": "A_elite",
+      "mig_pct": 20.0,
+      "n_tokens": 15,
+      "n_migrated": 3
+    },
+    "0x6a5e92704d248c253a530d3819f29c3024ea8737": {
+      "tier": "A_elite",
+      "mig_pct": 19.05,
+      "n_tokens": 21,
+      "n_migrated": 4
+    },
+    "0xb6d4c93be39252def93494da60fc7541078dbbc5": {
+      "tier": "A_elite",
+      "mig_pct": 16.67,
+      "n_tokens": 18,
+      "n_migrated": 3
+    },
+    "0xb3a3b5a4ca2a4b6f5f7df682d79b4b9ae57ac956": {
+      "tier": "A_elite",
+      "mig_pct": 16.67,
+      "n_tokens": 18,
+      "n_migrated": 3
+    },
+    "0x9d738f9997bd35e236bce4f76b3d4a3c6f275b19": {
+      "tier": "A_elite",
+      "mig_pct": 16.13,
+      "n_tokens": 31,
+      "n_migrated": 5
+    },
+    "0xa929dee2899fc1c1f2bb87216259d6376fab14db": {
+      "tier": "A_elite",
+      "mig_pct": 15.79,
+      "n_tokens": 19,
+      "n_migrated": 3
+    },
+    "0xced9d05076c093a7d29f5d3f5594b2028a2e017f": {
+      "tier": "A_elite",
+      "mig_pct": 14.29,
+      "n_tokens": 56,
+      "n_migrated": 8
+    },
+    "0x1fe20b030c8db1d39c55d6e67bc3d2b64f7d8880": {
+      "tier": "A_elite",
+      "mig_pct": 14.29,
+      "n_tokens": 21,
+      "n_migrated": 3
+    },
+    "0x8931553e5107ce95aabf329bfeb94f34a2f940b7": {
+      "tier": "A_elite",
+      "mig_pct": 13.87,
+      "n_tokens": 238,
+      "n_migrated": 33
+    },
+    "0x2b9b523d95a57077317f3fecdc03a88537937045": {
+      "tier": "A_elite",
+      "mig_pct": 13.04,
+      "n_tokens": 23,
+      "n_migrated": 3
+    },
+    "0x064725338f07fe699b5f3035353486120b3ebaf0": {
+      "tier": "A_elite",
+      "mig_pct": 13.04,
+      "n_tokens": 23,
+      "n_migrated": 3
+    },
+    "0xe50701c71a3221a94eceb6646454a5b3fc623de9": {
+      "tier": "A_elite",
+      "mig_pct": 13.04,
+      "n_tokens": 23,
+      "n_migrated": 3
+    },
+    "0xc81b9ad18dcaad407152bbadf6c989215c4f2578": {
+      "tier": "A_elite",
+      "mig_pct": 12.5,
+      "n_tokens": 24,
+      "n_migrated": 3
+    },
+    "0x7dd03796ab18367b65fda644c5169ff7b8e7514c": {
+      "tier": "A_elite",
+      "mig_pct": 12.5,
+      "n_tokens": 24,
+      "n_migrated": 3
+    },
+    "0x5511b9cba5f6a01f7685236393faca4415777f3d": {
+      "tier": "A_elite",
+      "mig_pct": 12.12,
+      "n_tokens": 33,
+      "n_migrated": 4
+    },
+    "0xbc78e69ce6bb81ccb32bb7627f99a4469f0e38d2": {
+      "tier": "A_elite",
+      "mig_pct": 11.63,
+      "n_tokens": 43,
+      "n_migrated": 5
+    },
+    "0x9151ebb02f4a1cee2200d9204d445e07e397a7b4": {
+      "tier": "A_elite",
+      "mig_pct": 11.57,
+      "n_tokens": 121,
+      "n_migrated": 14
+    },
+    "0x60e584ad9c65dc5425a12e124980950ad400e964": {
+      "tier": "A_elite",
+      "mig_pct": 11.43,
+      "n_tokens": 35,
+      "n_migrated": 4
+    },
+    "0xc0a8eeec0bea114b88178749bdb8d792420a97fe": {
+      "tier": "A_elite",
+      "mig_pct": 11.43,
+      "n_tokens": 35,
+      "n_migrated": 4
+    },
+    "0xbdc9af4807fd584b6f5a5b42577790c8c21f8641": {
+      "tier": "A_elite",
+      "mig_pct": 10.71,
+      "n_tokens": 28,
+      "n_migrated": 3
+    },
+    "0x9ca3edb651074a0e8565886e966307c7715668f3": {
+      "tier": "A_elite",
+      "mig_pct": 10.71,
+      "n_tokens": 28,
+      "n_migrated": 3
+    },
+    "0x53528a1cf1e4a3a21154fe11828fd7cf4eaa5b47": {
+      "tier": "A_elite",
+      "mig_pct": 10.34,
+      "n_tokens": 29,
+      "n_migrated": 3
+    }
+  },
+  "n_devs": 85,
+  "description": "A_elite ONLY (\u226510% migration rate, \u22653 graduated tokens). HONEST backtest +$131/day at entry block 0, +$42/day at realistic entry block 3.",
+  "updated_at": "2026-04-29-honest"
+}

@@ -1,0 +1,4 @@
+aiohttp>=3.9.0
+requests>=2.28.0
+# Optional: only needed when CLICKHOUSE_HOST is set
+clickhouse-driver>=0.2.6
